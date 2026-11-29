@@ -28,6 +28,16 @@ class JournalManagerSettingsTest extends TestCase
         $this->actingAs($this->manager);
     }
 
+    public function test_rubrik_menolak_bobot_tidak_lengkap_dan_menyimpan_versi(): void
+    {
+        $row = ['label' => 'Metode', 'description' => 'Ketepatan metode', 'weight' => 90];
+        $route = route('journalmanager.settings.rubric.update');
+        $this->post($route, ['criteria' => [$row]])->assertSessionHasErrors('criteria');
+        $row['weight'] = 100;
+        $this->post($route, ['criteria' => [$row]])->assertSessionHasNoErrors();
+        $this->get(route('journalmanager.settings.index'))->assertSee('Ketepatan metode');
+    }
+
     public function test_tamu_tidak_bisa_mengakses_pengaturan_journal_manager_dan_dialihkan_ke_login(): void
     {
         auth()->logout();

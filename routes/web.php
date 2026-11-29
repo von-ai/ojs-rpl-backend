@@ -217,6 +217,7 @@ Route::middleware(['auth', 'role.access:manager'])->prefix('journalmanager')->na
     // 4. Pengaturan Jurnal & Kebijakan
     Route::get('/settings', [JournalManagerController::class, 'settings'])->name('settings.index');
     Route::post('/settings', [JournalManagerController::class, 'updateSettings'])->name('settings.update');
+    Route::post('/settings/rubric', [JournalManagerController::class, 'updateRubric'])->name('settings.rubric.update');
     Route::post('/settings/template', [JournalManagerController::class, 'uploadAuthorGuideline'])->name('settings.template.upload');
     Route::delete('/settings/template', [JournalManagerController::class, 'deleteAuthorGuideline'])->name('settings.template.destroy');
     Route::post('/settings/cover', [JournalManagerController::class, 'uploadCoverImage'])->name('settings.cover.upload');
