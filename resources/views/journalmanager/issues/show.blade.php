@@ -45,6 +45,16 @@
                 </p>
             @endif
         </div>
+        <form method="POST" action="{{ route('journalmanager.issues.access', $id) }}" class="flex flex-wrap items-center gap-3 text-sm">
+            @csrf
+            @method('PUT')
+            <label for="download-access">Unduhan publik setelah terbit</label>
+            <select id="download-access" name="locked" class="rounded border p-2">
+                <option value="0" @selected(empty($issue['public_download_locked']))>Terbuka untuk semua pembaca</option>
+                <option value="1" @selected(!empty($issue['public_download_locked']))>Terkunci untuk pembaca</option>
+            </select>
+            <button class="font-semibold text-brand-maroon">Simpan akses</button>
+        </form>
         <div class="flex flex-wrap gap-4 text-sm font-semibold text-brand-maroon">
             <a href="{{ route('journalmanager.issues.download', [$id, 'issue']) }}">Unduh PDF edisi</a>
             <a href="{{ route('journalmanager.issues.download', [$id, 'volume']) }}">Unduh semua naskah volume {{ $issue['volume'] }} (PDF)</a>

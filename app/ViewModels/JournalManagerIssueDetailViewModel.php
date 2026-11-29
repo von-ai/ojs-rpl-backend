@@ -268,6 +268,7 @@ class JournalManagerIssueDetailViewModel
 
         return [
             'id' => (string) $issue->id,
+            'public_download_locked' => $issue->public_download_locked,
             'volume' => (string) $issue->volume,
             'number' => (string) $issue->number,
             'year' => (int) $issue->year,

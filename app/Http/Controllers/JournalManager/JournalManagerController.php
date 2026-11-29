@@ -93,6 +93,18 @@ class JournalManagerController extends Controller
         return view('journalmanager.issues.show', compact('issue', 'id'));
     }
 
+    public function setPublicAccess(Request $request, string $id): RedirectResponse
+    {
+        $data = $request->validate(['locked' => ['required', 'boolean']]);
+        $journal = Auth::user()->activeJournal('manager');
+        abort_unless($journal && Auth::user()->userRoles()->where('role_code', 'manager')->where('journal_id', $journal->id)->exists(), 403);
+        $issue = $journal->issues()->findOrFail($id);
+        $issue->public_download_locked = (bool) $data['locked'];
+        $issue->save();
+
+        return back()->with('status', 'Akses unduhan publik diperbarui.');
+    }
+
     public function downloadIssuePdf(string $id, string $scope, IssuePdfService $pdf): BinaryFileResponse
     {
         $journal = Auth::user()->activeJournal('manager');

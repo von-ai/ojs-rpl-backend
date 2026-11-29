@@ -270,6 +270,7 @@ class PublicArticleService
             throw new DomainException('Artikel belum resmi dipublikasikan.');
         }
 
+        abort_if($article->publicDownloadLocked(), 403, 'Unduhan publik edisi ini dikunci oleh pengelola jurnal.');
         $galley = $article->galleys()->where('galleys.id', $galleyId)->where('galleys.status', 'active')->firstOrFail();
         $fileEntry = FileEntry::findOrFail($galley->file_id);
         $response = app(PrivateFileService::class)->stream($fileEntry);
