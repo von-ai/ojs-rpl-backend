@@ -45,6 +45,10 @@
                 </p>
             @endif
         </div>
+        <div class="flex flex-wrap gap-4 text-sm font-semibold text-brand-maroon">
+            <a href="{{ route('journalmanager.issues.download', [$id, 'issue']) }}">Unduh PDF edisi</a>
+            <a href="{{ route('journalmanager.issues.download', [$id, 'volume']) }}">Unduh semua naskah volume {{ $issue['volume'] }} (PDF)</a>
+        </div>
     </div>
 
     <!-- 2. Tata Letak 2 Kolom: Daftar Isi & Otorisasi Terbit -->

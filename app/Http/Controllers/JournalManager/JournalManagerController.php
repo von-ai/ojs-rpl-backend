@@ -12,6 +12,7 @@ use App\Models\Section;
 use App\Models\Submission;
 use App\Models\User;
 use App\Models\UserRole;
+use App\Services\JournalManager\IssuePdfService;
 use App\Services\JournalManager\JournalManagerService;
 use App\Services\Payment\ArticlePaymentService;
 use App\Services\PrivateFileService;
@@ -90,6 +91,15 @@ class JournalManagerController extends Controller
         }
 
         return view('journalmanager.issues.show', compact('issue', 'id'));
+    }
+
+    public function downloadIssuePdf(string $id, string $scope, IssuePdfService $pdf): BinaryFileResponse
+    {
+        $journal = Auth::user()->activeJournal('manager');
+        abort_unless($journal && Auth::user()->userRoles()->where('role_code', 'manager')->where('journal_id', $journal->id)->exists(), 403);
+        $issue = $journal->issues()->findOrFail($id);
+
+        return $pdf->download($issue, $scope === 'volume');
     }
 
     /**

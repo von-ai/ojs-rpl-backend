@@ -198,6 +198,7 @@ Route::middleware(['auth', 'role.access:manager'])->prefix('journalmanager')->na
     Route::get('/issues', [JournalManagerController::class, 'issues'])->name('issues.index');
     Route::post('/issues', [JournalManagerController::class, 'storeIssue'])->name('issues.store');
     Route::get('/issues/{id}', [JournalManagerController::class, 'showIssue'])->name('issues.show');
+    Route::get('/issues/{id}/download/{scope}', [JournalManagerController::class, 'downloadIssuePdf'])->whereIn('scope', ['issue', 'volume'])->name('issues.download');
     Route::post('/issues/{id}/add-article', [JournalManagerController::class, 'addArticleToIssue'])->name('issues.add-article');
     Route::post('/issues/{id}/publish', [JournalManagerController::class, 'publishIssue'])->name('issues.publish');
     Route::post('/issues/{id}/set-current', [JournalManagerController::class, 'setCurrentIssue'])->name('issues.set-current');

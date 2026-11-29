@@ -39,6 +39,7 @@ COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr
 RUN apk add --no-cache \
     nginx \
     supervisor \
+    ghostscript \
     curl \
     ca-certificates \
     && install-php-extensions \
