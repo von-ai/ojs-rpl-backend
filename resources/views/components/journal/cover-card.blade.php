@@ -59,7 +59,10 @@
                 <div class="pointer-events-none absolute inset-y-0 left-0 w-3 bg-linear-to-r from-black/35 via-white/10 to-transparent" aria-hidden="true"></div>
                 <div class="pointer-events-none absolute inset-y-0 left-3 w-px bg-white/15" aria-hidden="true"></div>
 
-                <!-- Pita Atas Merah BRIN -->
+                @if($isBookLarge)
+                    <img src="{{ asset('images/hero-sirida-bg.jpg') }}" alt="" loading="lazy" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30">
+                @endif
+
                 <div class="{{ $isBookLarge ? 'h-2.5' : 'h-1.5' }} w-full bg-brand-maroon shrink-0" aria-hidden="true"></div>
 
                 @if($size === 'sm')
@@ -70,7 +73,7 @@
                         <span class="mt-1 w-5 h-0.5 bg-brand-maroon"></span>
                     </div>
                 @else
-                    <div class="flex-1 flex flex-col justify-between {{ $isBookLarge ? 'p-4 pl-5 sm:p-5 sm:pl-6' : 'p-2.5 pl-4' }}">
+                    <div class="relative flex-1 flex flex-col justify-between {{ $isBookLarge ? 'p-4 pl-5 sm:p-5 sm:pl-6' : 'p-2.5 pl-4' }}">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between gap-2 border-b border-white/20 pb-2">
                                 <span class="{{ $isBookLarge ? 'text-[11px]' : 'text-[9.5px]' }} font-bold tracking-[0.12em] uppercase text-white">
