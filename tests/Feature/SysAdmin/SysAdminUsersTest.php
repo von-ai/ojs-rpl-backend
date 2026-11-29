@@ -148,6 +148,17 @@ class SysAdminUsersTest extends TestCase
             'role_code' => 'manager',
         ]);
 
+        $this->post('/sysadmin/users/assign-journal-role', [
+            'user_id' => $user->id,
+            'journal_id' => $journal->id,
+            'role_code' => 'author',
+        ])->assertSessionHasErrors('role');
+        $this->assertDatabaseMissing('user_roles', [
+            'user_id' => $user->id,
+            'journal_id' => $journal->id,
+            'role_code' => 'author',
+        ]);
+
         // 2. Cabut peran Journal Manager
         $resRevoke = $this->post('/sysadmin/users/revoke-journal-role', [
             'user_id' => $user->id,
