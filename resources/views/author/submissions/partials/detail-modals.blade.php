@@ -67,7 +67,7 @@
                             accept=".pdf,.doc,.docx"
                             class="w-full text-xs text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 border border-gray-300 rounded-lg cursor-pointer bg-white focus:outline-none focus:ring-2 focus:ring-red-500"
                         >
-                        <p class="text-[11px] text-gray-500">Format PDF, DOC, atau DOCX. Maksimum 20 MiB. Pastikan identitas penulis telah disamarkan.</p>
+                        <p class="text-[11px] text-gray-500">Format PDF, DOC, atau DOCX. Maksimum 20 MiB. Hapus nama dan afiliasi semua penulis dari isi naskah, nama berkas, dan properti dokumen agar identitas penulis tetap anonim saat telaah.</p>
                     </div>
 
                     <!-- Field Response Letter (Opsional) -->
