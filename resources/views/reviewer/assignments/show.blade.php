@@ -638,7 +638,7 @@
 
                     @else
                         <!-- Form Aktif saat Mengisi / Mengirim Telaah Ilmiah -->
-                        <form action="{{ route('reviewer.assignments.submit', $viewModel->assignment->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6 text-xs">
+                        <form id="review-evaluation" action="{{ route('reviewer.assignments.submit', $viewModel->assignment->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6 text-xs">
                             @csrf
 
                             <!-- 1. Kriteria Rubrik Penilaian -->
@@ -856,6 +856,13 @@
 
 @pushOnce('scripts')
 <script>
+    document.getElementById('review-evaluation')?.addEventListener('submit', (event) => {
+        if (event.submitter?.hasAttribute('formaction')) return;
+        if (!window.confirm('Kirim hasil telaah? Setelah dikirim, rekomendasi dan penilaian Anda akan terkunci.')) {
+            event.preventDefault();
+        }
+    });
+
     function toggleReviewerCompletedDetail(btn) {
         const detailEl = document.getElementById('completedReviewDetail');
         if (!detailEl) return;
