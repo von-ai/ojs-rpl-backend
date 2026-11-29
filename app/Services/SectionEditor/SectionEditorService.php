@@ -11,6 +11,7 @@ use App\Models\ReviewAssignment;
 use App\Models\ReviewExtension;
 use App\Models\ReviewReminder;
 use App\Models\ReviewRound;
+use App\Models\ReviewRubricVersion;
 use App\Models\Submission;
 use App\Models\User;
 use App\Services\PortalAccess;
@@ -132,6 +133,7 @@ class SectionEditorService
             if (! $primary || ! $reviewerTitle || ! $reviewerAbstract) {
                 throw new InvalidArgumentException('Naskah acuan, judul anonim, dan abstrak anonim wajib tersedia.');
             }
+            $rubric = ReviewRubricVersion::where('journal_id', $submission->journal_id)->latest('version')->first();
             $round = new ReviewRound([
                 'submission_id' => $submission->id,
                 'round' => (int) $submission->reviewRounds()->max('round') + 1,
@@ -141,7 +143,8 @@ class SectionEditorService
                 'anonymized_checksum' => $anonymousFile->checksum_sha256,
                 'reviewer_title' => $reviewerTitle,
                 'reviewer_abstract' => $reviewerAbstract,
-                'rubric_snapshot' => app(ReviewerService::class)->getDefaultRubricCriteria(),
+                'rubric_version_id' => $rubric?->id,
+                'rubric_snapshot' => $rubric?->criteria ?? app(ReviewerService::class)->getDefaultRubricCriteria(),
                 'minimum_completed_reviews' => 2,
                 'status' => 'active', 'version' => 1, 'review_type' => 'double_blind', 'note' => $note,
             ]);

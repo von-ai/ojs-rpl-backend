@@ -216,6 +216,27 @@
             </table>
         </div>
     </div>
+    @if($editors->isNotEmpty())
+        <section class="rounded-xl border bg-white p-5 space-y-3">
+            <h2 class="font-semibold">Bidang penugasan editor</h2>
+            <p class="text-sm">EIC hanya dapat menugaskan editor pada naskah yang sesuai dengan bidangnya.</p>
+            @foreach($editors as $editor)
+                <form method="POST" action="{{ route('journalmanager.sections.editor-field', $editor->id) }}" class="flex flex-wrap items-center gap-3">
+                    @csrf
+                    @method('PUT')
+                    <label for="field-{{ $editor->id }}">{{ $editor->user->name }}</label>
+                    <select id="field-{{ $editor->id }}" name="section_id" required class="rounded border p-2">
+                        <option value="">Pilih bidang</option>
+                        @foreach($journal->sections as $field)
+                            <option value="{{ $field->id }}" @selected($editor->editor_section_id === $field->id)>{{ $field->name }}</option>
+                        @endforeach
+                    </select>
+                    <button class="text-brand-maroon font-semibold">Simpan bidang</button>
+                </form>
+            @endforeach
+        </section>
+    @endif
+
 </div>
 
 <!-- Modal Dialog: Tambah Bidang Naskah Baru -->

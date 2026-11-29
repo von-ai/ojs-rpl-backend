@@ -405,6 +405,11 @@ class SysAdminService
         }
 
         return DB::transaction(function () use ($user, $journal, $roleCode, $keywords, $actor) {
+            User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if (UserRole::hasManagerAuthorConflict($user, $journal->id, $roleCode)) {
+                throw new DomainException('Pengguna tidak dapat merangkap sebagai manajer dan penulis pada jurnal yang sama.');
+            }
+
             $userRole = UserRole::updateOrCreate(
                 [
                     'user_id' => $user->id,
@@ -627,7 +632,7 @@ class SysAdminService
                 }
 
                 // Buat atau temukan user
-                $user = User::where('email', $email)->first();
+                $user = User::where('email', $email)->lockForUpdate()->first();
                 if ($user === null) {
                     $username = Str::slug(explode('@', $email)[0], '.');
                     if (User::where('username', $username)->exists()) {
@@ -643,6 +648,13 @@ class SysAdminService
                         'email_verified_at' => now(),
                         'version' => 1,
                     ]);
+                }
+
+                if ($journalId !== null && UserRole::hasManagerAuthorConflict($user, $journalId, $roleCode)) {
+                    $failedRows++;
+                    $errors[] = "Baris {$rowNumber}: peran manajer jurnal dan penulis bertentangan pada jurnal yang sama.";
+
+                    continue;
                 }
 
                 // Perbarui afiliasi jika ada
