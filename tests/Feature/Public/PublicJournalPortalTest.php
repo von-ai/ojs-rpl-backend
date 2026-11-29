@@ -255,6 +255,14 @@ class PublicJournalPortalTest extends TestCase
         ]);
     }
 
+    public function test_penguncian_edisi_memblokir_unduhan_langsung(): void
+    {
+        $issue = $this->publishedArticle->issues()->firstOrFail();
+        $issue->public_download_locked = true;
+        $issue->save();
+        $this->get(route('journal.articles.galleys.download', [$this->publishedArticle->slug, $this->galley->id]))->assertForbidden();
+    }
+
     /**
      * Pembaca dapat mengunduh berkas galai PDF publik dan tercatat metrik download (UC-03).
      */

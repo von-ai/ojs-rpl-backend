@@ -198,6 +198,8 @@ Route::middleware(['auth', 'role.access:manager'])->prefix('journalmanager')->na
     Route::get('/issues', [JournalManagerController::class, 'issues'])->name('issues.index');
     Route::post('/issues', [JournalManagerController::class, 'storeIssue'])->name('issues.store');
     Route::get('/issues/{id}', [JournalManagerController::class, 'showIssue'])->name('issues.show');
+    Route::put('/issues/{id}/access', [JournalManagerController::class, 'setPublicAccess'])->name('issues.access');
+    Route::get('/issues/{id}/download/{scope}', [JournalManagerController::class, 'downloadIssuePdf'])->whereIn('scope', ['issue', 'volume'])->name('issues.download');
     Route::post('/issues/{id}/add-article', [JournalManagerController::class, 'addArticleToIssue'])->name('issues.add-article');
     Route::post('/issues/{id}/publish', [JournalManagerController::class, 'publishIssue'])->name('issues.publish');
     Route::post('/issues/{id}/set-current', [JournalManagerController::class, 'setCurrentIssue'])->name('issues.set-current');
@@ -210,12 +212,14 @@ Route::middleware(['auth', 'role.access:manager'])->prefix('journalmanager')->na
     // 3. Bidang Naskah (Sections)
     Route::get('/sections', [JournalManagerController::class, 'sections'])->name('sections.index');
     Route::post('/sections', [JournalManagerController::class, 'storeSection'])->name('sections.store');
+    Route::put('/section-editors/{role}/field', [JournalManagerController::class, 'setEditorSection'])->name('sections.editor-field');
     Route::put('/sections/{id}', [JournalManagerController::class, 'updateSection'])->name('sections.update');
     Route::post('/sections/{id}/toggle-status', [JournalManagerController::class, 'toggleSectionStatus'])->name('sections.toggle-status');
 
     // 4. Pengaturan Jurnal & Kebijakan
     Route::get('/settings', [JournalManagerController::class, 'settings'])->name('settings.index');
     Route::post('/settings', [JournalManagerController::class, 'updateSettings'])->name('settings.update');
+    Route::post('/settings/rubric', [JournalManagerController::class, 'updateRubric'])->name('settings.rubric.update');
     Route::post('/settings/template', [JournalManagerController::class, 'uploadAuthorGuideline'])->name('settings.template.upload');
     Route::delete('/settings/template', [JournalManagerController::class, 'deleteAuthorGuideline'])->name('settings.template.destroy');
     Route::post('/settings/cover', [JournalManagerController::class, 'uploadCoverImage'])->name('settings.cover.upload');

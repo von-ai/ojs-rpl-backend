@@ -727,6 +727,27 @@
             </button>
         </div>
     </form>
+
+    <form method="POST" action="{{ route('journalmanager.settings.rubric.update') }}" class="space-y-4 rounded-xl border border-gray-200 bg-white p-5">
+        @csrf
+        <h2 class="text-lg font-bold">Rubrik penilaian reviewer</h2>
+        <p class="text-sm">Perubahan berlaku untuk putaran telaah baru. Jumlah bobot seluruh kriteria harus 100%.</p>
+        @foreach(array_values($criteria) as $index => $criterion)
+            <fieldset class="grid gap-2 border-t pt-3 sm:grid-cols-2">
+                <legend class="font-semibold">Kriteria {{ $index + 1 }}</legend>
+                <label>Nama kriteria
+                    <input class="block w-full rounded border p-2" required maxlength="150" name="criteria[{{ $index }}][label]" value="{{ old("criteria.$index.label", $criterion['label']) }}">
+                </label>
+                <label>Bobot (%)
+                    <input class="block w-full rounded border p-2" type="number" required min="1" max="100" name="criteria[{{ $index }}][weight]" value="{{ old("criteria.$index.weight", $criterion['weight']) }}">
+                </label>
+                <label class="sm:col-span-2">Panduan penilaian
+                    <textarea class="block w-full rounded border p-2" required maxlength="1000" name="criteria[{{ $index }}][description]">{{ old("criteria.$index.description", $criterion['description']) }}</textarea>
+                </label>
+            </fieldset>
+        @endforeach
+        <button class="rounded-lg bg-brand-maroon px-4 py-2 text-white">Simpan rubrik</button>
+    </form>
 </div>
 
 <!-- ======================================================= -->

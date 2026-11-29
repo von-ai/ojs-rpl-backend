@@ -7,13 +7,16 @@ namespace App\Http\Controllers\JournalManager;
 use App\Http\Controllers\Controller;
 use App\Models\Issue;
 use App\Models\Journal;
+use App\Models\ReviewRubricVersion;
 use App\Models\Section;
 use App\Models\Submission;
 use App\Models\User;
 use App\Models\UserRole;
+use App\Services\JournalManager\IssuePdfService;
 use App\Services\JournalManager\JournalManagerService;
 use App\Services\Payment\ArticlePaymentService;
 use App\Services\PrivateFileService;
+use App\Services\Reviewer\ReviewerService;
 use App\ViewModels\JournalManagerIssueDetailViewModel;
 use App\ViewModels\JournalManagerIssuesViewModel;
 use App\ViewModels\JournalManagerSectionsViewModel;
@@ -23,6 +26,7 @@ use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -87,6 +91,27 @@ class JournalManagerController extends Controller
         }
 
         return view('journalmanager.issues.show', compact('issue', 'id'));
+    }
+
+    public function setPublicAccess(Request $request, string $id): RedirectResponse
+    {
+        $data = $request->validate(['locked' => ['required', 'boolean']]);
+        $journal = Auth::user()->activeJournal('manager');
+        abort_unless($journal && Auth::user()->userRoles()->where('role_code', 'manager')->where('journal_id', $journal->id)->exists(), 403);
+        $issue = $journal->issues()->findOrFail($id);
+        $issue->public_download_locked = (bool) $data['locked'];
+        $issue->save();
+
+        return back()->with('status', 'Akses unduhan publik diperbarui.');
+    }
+
+    public function downloadIssuePdf(string $id, string $scope, IssuePdfService $pdf): BinaryFileResponse
+    {
+        $journal = Auth::user()->activeJournal('manager');
+        abort_unless($journal && Auth::user()->userRoles()->where('role_code', 'manager')->where('journal_id', $journal->id)->exists(), 403);
+        $issue = $journal->issues()->findOrFail($id);
+
+        return $pdf->download($issue, $scope === 'volume');
     }
 
     /**
@@ -229,7 +254,21 @@ class JournalManagerController extends Controller
         $journal = $this->resolveJournal();
         $viewModel = new JournalManagerSectionsViewModel($journal);
 
-        return view('journalmanager.sections.index', compact('viewModel', 'journal'));
+        $editors = UserRole::with('user')->where('journal_id', $journal->id)->where('role_code', 'section_editor')->get();
+
+        return view('journalmanager.sections.index', compact('viewModel', 'journal', 'editors'));
+    }
+
+    public function setEditorSection(Request $request, string $role): RedirectResponse
+    {
+        $data = $request->validate(['section_id' => ['required', 'ulid']]);
+        $journal = $this->resolveJournal();
+        $section = $journal->sections()->findOrFail($data['section_id']);
+        $editor = UserRole::where('journal_id', $journal->id)->where('role_code', 'section_editor')->findOrFail($role);
+        $editor->editor_section_id = $section->id;
+        $editor->save();
+
+        return back()->with('status', 'Bidang penugasan editor tersimpan.');
     }
 
     /**
@@ -300,7 +339,44 @@ class JournalManagerController extends Controller
         $journal = $this->resolveJournal();
         $viewModel = new JournalManagerSettingsViewModel($journal);
 
-        return view('journalmanager.settings.index', compact('viewModel', 'journal'));
+        $criteria = ReviewRubricVersion::where('journal_id', $journal->id)->latest('version')->first()?->criteria
+            ?? app(ReviewerService::class)->getDefaultRubricCriteria();
+
+        return view('journalmanager.settings.index', compact('viewModel', 'journal', 'criteria'));
+    }
+
+    public function updateRubric(Request $request): RedirectResponse
+    {
+        $rows = $request->validate([
+            'criteria' => ['required', 'array', 'list', 'min:1', 'max:50'],
+            'criteria.*.label' => ['required', 'string', 'distinct', 'max:150'],
+            'criteria.*.description' => ['required', 'string', 'max:1000'],
+            'criteria.*.weight' => ['required', 'integer', 'between:1,100'],
+        ])['criteria'];
+
+        if ((int) array_sum(array_column($rows, 'weight')) !== 100) {
+            return back()->withErrors(['criteria' => 'Jumlah bobot rubrik harus 100%.'])->withInput();
+        }
+
+        $journal = $this->resolveJournal();
+        DB::transaction(function () use ($journal, $rows) {
+            Journal::whereKey($journal->id)->lockForUpdate()->firstOrFail();
+            $criteria = [];
+            foreach ($rows as $index => $row) {
+                $criteria['criterion_'.$index] = [
+                    'label' => $row['label'],
+                    'description' => $row['description'],
+                    'weight' => (int) $row['weight'],
+                ];
+            }
+            ReviewRubricVersion::create([
+                'journal_id' => $journal->id,
+                'version' => 1 + ReviewRubricVersion::where('journal_id', $journal->id)->max('version'),
+                'criteria' => $criteria,
+            ]);
+        });
+
+        return back()->with('status', 'Rubrik tersimpan untuk putaran telaah berikutnya.');
     }
 
     /**

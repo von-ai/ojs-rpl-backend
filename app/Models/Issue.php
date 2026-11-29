@@ -36,6 +36,7 @@ class Issue extends Model
 
     protected $casts = [
         'year' => 'integer',
+        'public_download_locked' => 'boolean',
         'is_current' => 'boolean',
         'scheduled_at' => 'datetime',
         'published_at' => 'datetime',

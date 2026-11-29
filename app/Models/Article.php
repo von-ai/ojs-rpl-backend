@@ -36,6 +36,11 @@ class Article extends Model
         'published_at' => 'datetime',
     ];
 
+    public function publicDownloadLocked(): bool
+    {
+        return $this->issues->contains('public_download_locked', true);
+    }
+
     /**
      * @return BelongsTo<Submission, $this>
      */
