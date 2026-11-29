@@ -480,6 +480,7 @@ class EditorInChiefWorkflowTest extends TestCase
     {
         $this->actingAs($this->eic);
 
+        $this->submission->update(['status' => 'under_review']);
         $response = $this->get(route('eic.dashboard'));
 
         $response->assertStatus(200);
