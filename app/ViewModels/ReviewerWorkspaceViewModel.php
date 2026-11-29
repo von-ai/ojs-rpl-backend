@@ -137,12 +137,17 @@ class ReviewerWorkspaceViewModel
             return null;
         }
 
-        $numericScores = array_values(array_filter(array_map('floatval', $scores)));
-        if (empty($numericScores)) {
-            return null;
+        $weightedSum = 0;
+        $totalWeight = 0;
+        foreach ($scores as $key => $score) {
+            if (is_numeric($score)) {
+                $weight = $this->rubricCriteria[$key]['weight'] ?? 1;
+                $weightedSum += $score * $weight;
+                $totalWeight += $weight;
+            }
         }
 
-        return round(array_sum($numericScores) / count($numericScores), 1);
+        return $totalWeight > 0 ? round($weightedSum / $totalWeight, 1) : null;
     }
 
     /**

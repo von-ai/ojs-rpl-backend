@@ -9,13 +9,13 @@
         <span class="text-xs font-bold uppercase tracking-wider text-brand-maroon">Langkah 2 dari 5</span>
         <h2 class="text-lg sm:text-xl font-bold text-gray-900 mt-1">Unggah Berkas Naskah</h2>
         <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
-            Unggah dokumen naskah artikel ilmiah Anda untuk proses telaah.
+            Hapus nama dan afiliasi semua penulis dari isi naskah, nama berkas, dan properti dokumen agar identitas penulis tetap anonim saat telaah. Cantumkan identitas penulis pada formulir metadata.
         </p>
     </div>
 
     <!-- Area Drag-and-Drop Naskah Utama -->
     <div class="space-y-2">
-        <label class="block text-xs sm:text-sm font-bold text-gray-900">
+        <label for="manuscript_file" class="block text-xs sm:text-sm font-bold text-gray-900">
             Berkas Naskah Utama <span class="text-red-600">*</span>
         </label>
         
