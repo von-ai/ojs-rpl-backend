@@ -94,6 +94,8 @@ class EditorInChiefWorkflowTest extends TestCase
             'version' => 1,
         ]);
 
+        $this->sectionEditor->userRoles()->where('role_code', 'section_editor')->update(['editor_section_id' => $this->section->id]);
+
         $this->submission = Submission::create([
             'journal_id' => $this->journal->id,
             'section_id' => $this->section->id,
@@ -219,6 +221,16 @@ class EditorInChiefWorkflowTest extends TestCase
         $this->assertSame('in_review', $this->submission->status);
         Queue::assertPushed(SendReviewNotice::class, fn (SendReviewNotice $job) => $job->email === $this->sectionEditor->email
             && $job->subject === 'Penugasan Editor Bagian SIRIDA');
+    }
+
+    public function test_editor_bidang_lain_tidak_dapat_ditugaskan(): void
+    {
+        $other = Section::create(['journal_id' => $this->journal->id, 'name' => 'Energi', 'slug' => 'energi']);
+        $this->sectionEditor->userRoles()->update(['editor_section_id' => $other->id]);
+        $this->actingAs($this->eic)->post(route('eic.submissions.assign-editor', $this->submission->id), [
+            'section_editor_id' => $this->sectionEditor->id,
+        ])->assertSessionHas('error');
+        $this->assertDatabaseMissing('editor_assignments', ['submission_id' => $this->submission->id]);
     }
 
     /**

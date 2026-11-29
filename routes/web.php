@@ -210,6 +210,7 @@ Route::middleware(['auth', 'role.access:manager'])->prefix('journalmanager')->na
     // 3. Bidang Naskah (Sections)
     Route::get('/sections', [JournalManagerController::class, 'sections'])->name('sections.index');
     Route::post('/sections', [JournalManagerController::class, 'storeSection'])->name('sections.store');
+    Route::put('/section-editors/{role}/field', [JournalManagerController::class, 'setEditorSection'])->name('sections.editor-field');
     Route::put('/sections/{id}', [JournalManagerController::class, 'updateSection'])->name('sections.update');
     Route::post('/sections/{id}/toggle-status', [JournalManagerController::class, 'toggleSectionStatus'])->name('sections.toggle-status');
 

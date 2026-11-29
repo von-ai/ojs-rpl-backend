@@ -229,7 +229,21 @@ class JournalManagerController extends Controller
         $journal = $this->resolveJournal();
         $viewModel = new JournalManagerSectionsViewModel($journal);
 
-        return view('journalmanager.sections.index', compact('viewModel', 'journal'));
+        $editors = UserRole::with('user')->where('journal_id', $journal->id)->where('role_code', 'section_editor')->get();
+
+        return view('journalmanager.sections.index', compact('viewModel', 'journal', 'editors'));
+    }
+
+    public function setEditorSection(Request $request, string $role): RedirectResponse
+    {
+        $data = $request->validate(['section_id' => ['required', 'ulid']]);
+        $journal = $this->resolveJournal();
+        $section = $journal->sections()->findOrFail($data['section_id']);
+        $editor = UserRole::where('journal_id', $journal->id)->where('role_code', 'section_editor')->findOrFail($role);
+        $editor->editor_section_id = $section->id;
+        $editor->save();
+
+        return back()->with('status', 'Bidang penugasan editor tersimpan.');
     }
 
     /**
