@@ -155,13 +155,13 @@ class PublicArticleService
                 $query->whereHas('journal', fn ($q) => $q->where('status', 'active'));
             }
 
-            // Filter kata kunci (judul, abstrak, DOI, penulis/afiliasi)
+            // Filter kata kunci (judul, abstrak, slug, penulis/afiliasi)
             if (! empty($filters['q'])) {
                 $keyword = trim((string) $filters['q']);
                 $query->where(function ($q) use ($keyword): void {
                     $q->where('title', 'like', "%{$keyword}%")
                         ->orWhere('abstract', 'like', "%{$keyword}%")
-                        ->orWhere('doi', 'like', "%{$keyword}%")
+                        ->orWhere('slug', 'like', "%{$keyword}%")
                         ->orWhereHas('contributors', function ($cq) use ($keyword): void {
                             $cq->where('given_name', 'like', "%{$keyword}%")
                                 ->orWhere('family_name', 'like', "%{$keyword}%")
