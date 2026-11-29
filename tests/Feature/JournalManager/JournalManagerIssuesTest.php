@@ -8,8 +8,11 @@ use App\Models\Issue;
 use App\Models\Journal;
 use App\Models\Submission;
 use App\Models\User;
+use Database\Seeders\DemoVolumeSeeder;
 use Database\Seeders\JournalManagerSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 class JournalManagerIssuesTest extends TestCase
@@ -26,6 +29,22 @@ class JournalManagerIssuesTest extends TestCase
 
         $this->manager = User::where('email', 'yusuf.brida@makassar.go.id')->firstOrFail();
         $this->actingAs($this->manager);
+    }
+
+    public function test_volume_demo_menggabungkan_semua_edisi_draf(): void
+    {
+        Storage::fake('local');
+        $this->seed(DemoVolumeSeeder::class);
+        $this->seed(DemoVolumeSeeder::class);
+        $issue = Issue::where('volume', 'Demo')->firstOrFail();
+        foreach (['issue' => 1, 'volume' => 2] as $scope => $pages) {
+            $response = $this->get(route('journalmanager.issues.download', [$issue->id, $scope]));
+            $response->assertOk()->assertHeader('Content-Type', 'application/pdf');
+            $path = $response->baseResponse->getFile()->getPathname();
+            $text = new Process(['gs', '-q', '-dBATCH', '-dNOPAUSE', '-sDEVICE=txtwrite', '-sOutputFile=-', $path]);
+            $text->mustRun();
+            $this->assertSame($pages, substr_count($text->getOutput(), 'SIRIDA'));
+        }
     }
 
     public function test_tamu_tidak_bisa_mengakses_portal_journal_manager_dan_dialihkan_ke_login(): void
