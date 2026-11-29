@@ -35,6 +35,7 @@ class EditorialPipelineTest extends TestCase
             $people[$role] = User::factory()->create();
             $this->grantRole($people[$role], $role, $journal->id);
         }
+        $people['section_editor']->userRoles()->where('role_code', 'section_editor')->update(['editor_section_id' => $section->id]);
         $secondReviewer = User::factory()->create();
         $this->grantRole($secondReviewer, 'reviewer', $journal->id);
         $author = $people['author'];

@@ -398,18 +398,23 @@ class JournalManagerService
             $keywords = array_values(array_filter(array_map('trim', explode(',', $expertiseKeywords))));
         }
 
-        $userRole = UserRole::updateOrCreate(
-            [
-                'user_id' => $user->id,
-                'journal_id' => $journal->id,
-                'role_code' => $roleCode,
-            ],
-            [
-                'expertise_keywords' => $keywords,
-            ]
-        );
+        $userRole = DB::transaction(function () use ($user, $journal, $roleCode, $keywords) {
+            User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if (UserRole::hasManagerAuthorConflict($user, $journal->id, $roleCode)) {
+                throw new DomainException('Pengguna tidak dapat merangkap sebagai manajer dan penulis pada jurnal yang sama.');
+            }
 
-        $user->touch();
+            return UserRole::updateOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'journal_id' => $journal->id,
+                    'role_code' => $roleCode,
+                ],
+                [
+                    'expertise_keywords' => $keywords,
+                ]
+            );
+        });
 
         try {
             Mail::to($user->email)->send(new RoleAssignedMail($user, $userRole));

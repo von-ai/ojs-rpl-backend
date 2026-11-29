@@ -248,3 +248,14 @@ Semua akun default dari database seeder menggunakan kata sandi seragam: `passwor
 > 1. *"Platform ini mendukung multi-tenancy instansi pemerintahan secara modular."*
 > 2. *"Proses editorial menerapkan double-blind peer review yang objektif dan terdokumentasi rapi."*
 > 3. *"Pengelola jurnal memiliki fleksibilitas tinggi dengan Role Switcher terpadu tanpa mengorbankan batasan hak akses keamanan data."*
+
+## Unduh satu edisi atau seluruh volume draf
+
+Pada basis data demonstrasi yang sudah berisi data JournalManagerSeeder, jalankan
+`php artisan migrate` dan `php artisan db:seed --class=DemoVolumeSeeder`.
+Proses penggabungan PDF memerlukan Ghostscript (`gs`), yang disertakan dalam image aplikasi.
+
+Masuk sebagai manajer jurnal SIRIDA, buka katalog terbitan, lalu pilih **Simulasi Mitra — Edisi 1**.
+**Unduh PDF edisi** menghasilkan satu halaman. **Unduh semua naskah volume Demo (PDF)**
+menghasilkan dua halaman, masing-masing dengan sampul dan judul naskah dari edisi yang berbeda.
+Kedua edisi tetap berstatus draf. Pengaturan unduhan publik berlaku saat edisi terbit.

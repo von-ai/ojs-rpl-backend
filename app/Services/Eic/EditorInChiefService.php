@@ -119,7 +119,9 @@ class EditorInChiefService
             ->whereNotIn('email', $submission->contributors()->select('email')->whereNotNull('email'))
             ->whereHas('userRoles', fn ($query) => $query
                 ->where('role_code', 'section_editor')
-                ->where('journal_id', $submission->journal_id));
+                ->where('journal_id', $submission->journal_id)
+                ->whereNotNull('editor_section_id')
+                ->where('editor_section_id', $submission->section_id));
     }
 
     /** @return Builder<User> */
@@ -190,7 +192,7 @@ class EditorInChiefService
         return DB::transaction(function () use ($submission, $eic, $sectionEditor, $note) {
             $submission = PortalAccess::lockSubmission($submission, $eic, 'editor_in_chief');
             if (! $this->eligibleSectionEditors($submission)->whereKey($sectionEditor->id)->exists()) {
-                throw new DomainException('Editor Bagian harus aktif, terverifikasi, bebas konflik, dan memiliki peran pada jurnal ini.');
+                throw new DomainException('Pilih editor bagian yang aktif, terverifikasi, bebas konflik, dan ditugaskan pada bidang naskah ini.');
             }
 
             if (in_array($submission->status, ['accepted', 'in_production', 'published', 'declined', 'archived', 'withdrawn'], true)) {

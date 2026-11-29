@@ -34,6 +34,21 @@ class PrivateFileService
 
     public function stream(FileEntry $file, ?string $downloadName = null): StreamedResponse
     {
+        $disk = $this->verifiedDisk($file);
+        $path = $file->storage_path;
+        $name = basename(str_replace('\\', '/', $downloadName ?? $file->original_name));
+        $name = preg_replace('/[\x00-\x1F\x7F]/', '', $name) ?: 'dokumen';
+
+        return $disk->download($path, $name, [
+            'Content-Type' => $file->mime_type ?: 'application/octet-stream',
+            'Cache-Control' => 'no-store, private',
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Checksum-SHA256' => (string) $file->checksum_sha256,
+        ]);
+    }
+
+    public function verifiedDisk(FileEntry $file): FilesystemAdapter
+    {
         if ($file->virus_scan_status === 'pending' && app()->isLocal() && config('filesecurity.driver') === 'mock') {
             try {
                 (new ScanFile($file->id))->handle(app(MalwareScannerInterface::class));
@@ -60,14 +75,7 @@ class PrivateFileService
                 fclose($stream);
             }
         }
-        $name = basename(str_replace('\\', '/', $downloadName ?? $file->original_name));
-        $name = preg_replace('/[\x00-\x1F\x7F]/', '', $name) ?: 'dokumen';
 
-        return $disk->download($path, $name, [
-            'Content-Type' => $file->mime_type ?: 'application/octet-stream',
-            'Cache-Control' => 'no-store, private',
-            'X-Content-Type-Options' => 'nosniff',
-            'X-Checksum-SHA256' => (string) $file->checksum_sha256,
-        ]);
+        return $disk;
     }
 }

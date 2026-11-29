@@ -49,7 +49,7 @@ class EditorInChiefController extends Controller
             'deskReviews',
             'reviewRounds.assignments',
         ])
-            ->whereIn('status', ['submitted', 'in_review', 'revisions_requested'])
+            ->whereIn('status', ['submitted', 'in_review', 'under_review', 'revisions_requested'])
             ->latest('updated_at')
             ->limit(5)
             ->get();

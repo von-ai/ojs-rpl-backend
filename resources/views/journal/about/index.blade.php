@@ -41,49 +41,6 @@
         <div class="max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
             <x-journal.about-subnav />
 
-            <!-- Seksi 1: Profil & Identitas Jurnal -->
-            <section class="space-y-5">
-                <h2 class="text-lg sm:text-xl font-bold text-gray-900 pb-2.5 border-b border-divider">
-                    Profil dan Identitas Jurnal
-                </h2>
-
-                <p class="text-sm text-gray-700 leading-relaxed text-left">
-                    <strong>{{ $journal->name ?? 'Jurnal Penelitian dan Inovasi Daerah Kota Makassar (SIRIDA)' }}</strong> diterbitkan oleh {{ $journal->publisher ?? 'Badan Riset dan Inovasi Daerah (BRIDA) Kota Makassar' }} sebagai wadah ilmiah bagi para peneliti, akademisi, perekayasa, dan praktisi untuk mendiseminasikan naskah ilmiah orisinal yang berimplikasi langsung terhadap perumusan kebijakan pembangunan berkelanjutan dan ketahanan perkotaan.
-                </p>
-
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 pt-2 border-t border-divider text-sm">
-                    <div class="py-1">
-                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">Nama Terbitan Berkala</dt>
-                        <dd class="font-semibold text-gray-900 mt-1">{{ $journal->name ?? 'Jurnal Penelitian dan Inovasi Daerah Kota Makassar' }}</dd>
-                    </div>
-                    <div class="py-1">
-                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">Inisial / Singkatan Resmi</dt>
-                        <dd class="font-mono font-semibold text-gray-900 mt-1">{{ $journal->initials ?? 'SIRIDA' }}</dd>
-                    </div>
-                    <div class="py-1">
-                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">p-ISSN / e-ISSN</dt>
-                        <dd class="font-mono font-semibold text-gray-900 mt-1 tabular-nums">{{ $journal->issn ?? '2746-8194' }} / {{ $journal->eissn ?? '2746-8208' }}</dd>
-                    </div>
-                    <div class="py-1">
-                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">DOI Prefix</dt>
-                        <dd class="font-mono font-semibold text-gray-900 mt-1">{{ $journal?->currentIssue?->doi_prefix ?: '10.55981/sirida' }}</dd>
-                    </div>
-                    <div class="py-1">
-                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">Penerbit</dt>
-                        <dd class="font-semibold text-gray-900 mt-1">{{ $journal->publisher ?? 'Badan Riset dan Inovasi Daerah (BRIDA) Pemerintah Kota Makassar' }}</dd>
-                    </div>
-                    <div class="py-1">
-                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">Email &amp; Kontak Redaksi</dt>
-                        <dd class="font-semibold text-gray-900 mt-1">{{ $journal->editorial_email ?? 'jurnal.brida@makassar.go.id' }}</dd>
-                    </div>
-                    <div class="sm:col-span-2 py-1">
-                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">Lisensi Publikasi</dt>
-                        <dd class="font-semibold text-emerald-800 mt-1">{{ $viewModel->licenseLabel() }}</dd>
-                    </div>
-                </dl>
-            </section>
-
-            <!-- Seksi 2: Fokus dan Ruang Lingkup -->
             <section class="space-y-5">
                 <h2 class="text-lg sm:text-xl font-bold text-gray-900 pb-2.5 border-b border-divider">
                     Fokus dan Ruang Lingkup
@@ -126,7 +83,6 @@
                 @endif
             </section>
 
-            <!-- Seksi 3: Frekuensi Penerbitan -->
             <section class="space-y-3">
                 <h2 class="text-lg sm:text-xl font-bold text-gray-900 pb-2.5 border-b border-divider">
                     Frekuensi Penerbitan
@@ -134,6 +90,47 @@
                 <p class="text-sm text-gray-700 leading-relaxed text-left">
                     {{ $journal->frequency ?? 'Jurnal Riset dan Inovasi Daerah (SIRIDA) diterbitkan secara berkala sebanyak 2 (dua) kali per tahun, yaitu pada bulan Juni dan Desember. Setiap edisi memuat minimal 8 hingga 15 naskah ilmiah hasil telaah sejawat.' }}
                 </p>
+            </section>
+
+            <section class="space-y-5">
+                <h2 class="text-lg sm:text-xl font-bold text-gray-900 pb-2.5 border-b border-divider">
+                    Profil dan Identitas Jurnal
+                </h2>
+
+                <p class="text-sm text-gray-700 leading-relaxed text-left">
+                    <strong>{{ $journal->name ?? 'Jurnal Penelitian dan Inovasi Daerah Kota Makassar (SIRIDA)' }}</strong> diterbitkan oleh {{ $journal->publisher ?? 'Badan Riset dan Inovasi Daerah (BRIDA) Kota Makassar' }} sebagai wadah ilmiah bagi para peneliti, akademisi, perekayasa, dan praktisi untuk mendiseminasikan naskah ilmiah orisinal yang berimplikasi langsung terhadap perumusan kebijakan pembangunan berkelanjutan dan ketahanan perkotaan.
+                </p>
+
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 pt-2 border-t border-divider text-sm">
+                    <div class="py-1">
+                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">Nama Terbitan Berkala</dt>
+                        <dd class="font-semibold text-gray-900 mt-1">{{ $journal->name ?? 'Jurnal Penelitian dan Inovasi Daerah Kota Makassar' }}</dd>
+                    </div>
+                    <div class="py-1">
+                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">Inisial / Singkatan Resmi</dt>
+                        <dd class="font-mono font-semibold text-gray-900 mt-1">{{ $journal->initials ?? 'SIRIDA' }}</dd>
+                    </div>
+                    <div class="py-1">
+                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">p-ISSN / e-ISSN</dt>
+                        <dd class="font-mono font-semibold text-gray-900 mt-1 tabular-nums">{{ $journal->issn ?? '2746-8194' }} / {{ $journal->eissn ?? '2746-8208' }}</dd>
+                    </div>
+                    <div class="py-1">
+                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">DOI Prefix</dt>
+                        <dd class="font-mono font-semibold text-gray-900 mt-1">{{ $journal?->currentIssue?->doi_prefix ?: '10.55981/sirida' }}</dd>
+                    </div>
+                    <div class="py-1">
+                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">Penerbit</dt>
+                        <dd class="font-semibold text-gray-900 mt-1">{{ $journal->publisher ?? 'Badan Riset dan Inovasi Daerah (BRIDA) Pemerintah Kota Makassar' }}</dd>
+                    </div>
+                    <div class="py-1">
+                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">Email &amp; Kontak Redaksi</dt>
+                        <dd class="font-semibold text-gray-900 mt-1">{{ $journal->editorial_email ?? 'jurnal.brida@makassar.go.id' }}</dd>
+                    </div>
+                    <div class="sm:col-span-2 py-1">
+                        <dt class="text-xs font-semibold uppercase tracking-wider text-gray-500">Lisensi Publikasi</dt>
+                        <dd class="font-semibold text-emerald-800 mt-1">{{ $viewModel->licenseLabel() }}</dd>
+                    </div>
+                </dl>
             </section>
         </div>
     </section>

@@ -26,6 +26,20 @@ class UserRole extends Model
         'expertise_keywords' => 'array',
     ];
 
+    public static function hasManagerAuthorConflict(User $user, string $journalId, string $roleCode): bool
+    {
+        $otherRole = match ($roleCode) {
+            'manager' => 'author',
+            'author' => 'manager',
+            default => null,
+        };
+
+        return $otherRole !== null && $user->userRoles()
+            ->where('journal_id', $journalId)
+            ->where('role_code', $otherRole)
+            ->exists();
+    }
+
     /**
      * @return BelongsTo<User, $this>
      */

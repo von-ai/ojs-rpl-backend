@@ -16,7 +16,7 @@
         <meta name="citation_issue" content="{{ $article->issues->first()->number }}">
     @endif
     <meta name="citation_doi" content="10.55981/sirida.{{ $article->slug }}">
-    @if($article->galleys->first())
+    @if(!$article->publicDownloadLocked() && $article->galleys->first())
         <meta name="citation_pdf_url" content="{{ route('journal.articles.galleys.download', ['slugOrId' => $article->slug, 'galleyId' => $article->galleys->first()->id]) }}">
     @endif
 
@@ -66,7 +66,7 @@
                     @endif
                     <span class="text-gray-400">•</span>
                     <span class="text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                        Open Access
+                        {{ $article->publicDownloadLocked() ? 'Akses terkunci' : 'Open Access' }}
                     </span>
                 </div>
 
@@ -186,7 +186,9 @@
             <div class="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
                 <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-3">Berkas Galai Resmi</h3>
 
-                @if($article->galleys->isNotEmpty())
+                @if($article->publicDownloadLocked())
+                    <p class="text-sm text-gray-600">Pengelola jurnal mengunci unduhan publik untuk edisi ini.</p>
+                @elseif($article->galleys->isNotEmpty())
                     @foreach($article->galleys as $galley)
                         <a
                             href="{{ route('journal.articles.galleys.download', ['slugOrId' => $article->slug, 'galleyId' => $galley->id]) }}"
