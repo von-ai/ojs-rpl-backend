@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\Outbox;
 
+use App\Exceptions\RetryableOutboxException;
 use App\Mail\SecurityAccountLockedMail;
+use App\Services\Crossref\CrossrefDepositService;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -59,10 +61,10 @@ class OutboxProcessorService
             } catch (InvalidArgumentException|JsonException $e) {
                 $status = 'failed';
                 Log::warning('Pesan outbox tidak valid.', ['id' => $id, 'type' => $message->type]);
-            } catch (TransportExceptionInterface $e) {
+            } catch (TransportExceptionInterface|RetryableOutboxException $e) {
                 $status = $attempt >= 3 ? 'failed' : 'pending';
                 $availableAt = $status === 'pending' ? now()->addMinutes($attempt * 5) : null;
-                Log::warning('Pengiriman pesan outbox gagal.', ['id' => $id, 'attempt' => $attempt]);
+                Log::warning('Pengiriman pesan outbox gagal.', ['id' => $id, 'type' => $message->type, 'attempt' => $attempt]);
             }
 
             $row->update(['status' => $status, 'attempt_count' => $attempt, 'available_at' => $availableAt]);
@@ -82,6 +84,7 @@ class OutboxProcessorService
     {
         match ($type) {
             'security.account_locked_email' => $this->handleAccountLockedEmail($payload),
+            CrossrefDepositService::MESSAGE_TYPE => app(CrossrefDepositService::class)->deposit($payload),
             default => throw new InvalidArgumentException('Tipe pesan outbox tidak didukung.'),
         };
     }

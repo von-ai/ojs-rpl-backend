@@ -13,6 +13,7 @@ use App\Models\Section;
 use App\Models\Submission;
 use App\Models\User;
 use App\Models\UserRole;
+use App\Services\Crossref\CrossrefDepositService;
 use App\Services\LayoutEditor\LayoutEditorService;
 use App\Services\PortalAccess;
 use App\Services\PublicationService;
@@ -187,6 +188,9 @@ class JournalManagerService
                     $journal->update(['current_issue_id' => $issue->id]);
                     $issue->update(['is_current' => true]);
                 }
+
+                // Catat deposit DOI ke Crossref di transaksi yang sama (transactional outbox); worker yang mengirimnya.
+                app(CrossrefDepositService::class)->enqueue($issue);
 
                 // Kirim notifikasi email publikasi terbitan
                 try {

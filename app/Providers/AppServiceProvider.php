@@ -68,6 +68,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', fn (Request $request) => [Limit::perMinute(30)->by(hash_hmac('sha256', (string) $request->ip(), (string) config('app.key')))]);
 
+        RateLimiter::for('oai', fn (Request $request) => [Limit::perMinute(60)->by($request->ip())]);
+
         RateLimiter::for('identity', function (Request $request) {
             return [
                 Limit::perMinute(10)->by($request->ip()),

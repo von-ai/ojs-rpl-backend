@@ -41,6 +41,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         $middleware->web(prepend: [LoadPlatformSettings::class], append: [EnsureActiveAccount::class, EnforcePlatformPolicy::class]);
 
+        // Pemanen OAI-PMH mengirim POST tanpa sesi/token CSRF; endpoint ini hanya membaca data publik.
+        $middleware->validateCsrfTokens(except: ['oai']);
+
         $middleware->alias([
             'role.access' => EnsurePortalRoleAccess::class,
         ]);

@@ -8,43 +8,57 @@ Dokumen ini memuat panduan integrasi sistem terhadap antarmuka dan layanan ekste
 
 ## 1. Protokol OAI-PMH 2.0 (`/oai`)
 
-Untuk mendukung pengindeksan artikel ilmiah otomatis oleh mesin perayap dan agregator nasional/internasional (seperti Google Scholar, SINTA, Garuda, Moraref, dan DOAJ), SIRIDA menyediakan antarmuka OAI-PMH 2.0 berbasis XML.
+Untuk mendukung pengindeksan artikel ilmiah otomatis oleh mesin perayap dan agregator (seperti Google Scholar, SINTA, Garuda, dan DOAJ), SIRIDA menyediakan antarmuka OAI-PMH 2.0 berbasis XML. Implementasi: `OaiPmhController`, `App\Services\Oai\OaiPmhService`, konfigurasi `config/oai.php`.
 
-* **Format Transport:** HTTP GET dan form-encoded POST pada rute `/oai`.
-* **Format Metadata:** Dublin Core (`oai_dc`) berbasis XML.
-* **Kata Kerja (Verbs) Didukung:**
-  * `Identify`: Informasi identitas repositori jurnal.
-  * `ListMetadataFormats`: Mengembalikan format metadata yang didukung (`oai_dc`).
-  * `ListSets`: Daftar set (jurnal / kategori publikasi).
-  * `ListIdentifiers`: Daftar identifier naskah yang telah diterbitkan.
-  * `ListRecords`: Daftar rekaman metadata lengkap artikel yang telah terbit.
-  * `GetRecord`: Mengambil detail rekaman satu artikel berdasarkan identifier OAI.
-* **Perilaku Error:** Sesuai spesifikasi OAI-PMH 2.0, kegagalan parameter atau data tidak ditemukan mengembalikan dokumen XML dengan tag `<error code="...">` dan status HTTP 200.
+* **Transport:** HTTP GET dan POST form-encoded pada rute `/oai` (dikecualikan dari CSRF karena hanya membaca data publik; dibatasi 60 permintaan/menit per IP).
+* **Format Metadata:** Dublin Core (`oai_dc`).
+* **Verbs:** `Identify`, `ListMetadataFormats`, `ListSets`, `ListIdentifiers`, `ListRecords`, `GetRecord`.
+* **Cakupan data:** hanya artikel berstatus `published` pada jurnal aktif (kriteria sama dengan portal publik). Satu jurnal = satu set (`setSpec` = slug jurnal). Naskah privat, `in_press`, `retracted`, dan jurnal nonaktif tidak pernah muncul. `deletedRecord` = `no`.
+* **Identifier:** `oai:<OAI_REPOSITORY_IDENTIFIER>:<id artikel>`. Jangan mengubah `OAI_REPOSITORY_IDENTIFIER` setelah dipanen.
+* **Datestamp:** `updated_at` artikel (UTC), granularitas `YYYY-MM-DDThh:mm:ssZ`. Argumen `from`/`until` mendukung kedua granularitas.
+* **Pemaketan:** `resumptionToken` tanpa status di server (kriteria + offset, ditandatangani HMAC dengan `APP_KEY`); ukuran halaman `OAI_PAGE_SIZE` (default 100). Token yang dipalsukan atau milik verb lain ditolak dengan `badResumptionToken`.
+* **Dublin Core:** `title`, `creator` (Nama Keluarga, Nama Depan), `subject` (kata kunci), `description` (abstrak), `publisher`, `date`, `type`, `format`, `identifier` (URL artikel dan `https://doi.org/<doi>` bila ada), `source` (jurnal, ISSN, volume/nomor), `rights` (lisensi).
+* **Perilaku error:** sesuai OAI-PMH 2.0 §3.6, kegagalan dikembalikan sebagai `<error code="...">` dengan HTTP 200. Kode yang dipakai: `badVerb`, `badArgument`, `badResumptionToken`, `cannotDisseminateFormat`, `idDoesNotExist`, `noRecordsMatch`, `noSetHierarchy`. Argumen atau `verb` yang berulang ditolak.
 
 ---
 
-## 2. Autentikasi Eksternal ORCID (OAuth 2.0 Callback)
+## 2. Autentikasi Eksternal ORCID (OAuth 2.0)
 
-SIRIDA mendukung penautan profil peneliti dengan akun ORCID iD resmi menggunakan alur OAuth 2.0 Authorization Code:
+SIRIDA memverifikasi kepemilikan ORCID iD dengan alur OAuth 2.0 Authorization Code (scope `/authenticate`). Implementasi: `Auth\OrcidController`, `Identity\OrcidService`, tabel `orcid_connections`.
 
-* **Inisiasi Penautan:** Pengguna mengklik tombol "Tautkan Akun ORCID" di profil.
-* **Redirect ke ORCID:** Sistem menghasilkan URL otorisasi ORCID dengan parameter `client_id`, `response_type=code`, `scope=/authenticate`, dan state CSRF acak yang disimpan di sesi pengguna.
-* **Callback URL:** `/auth/orcid/callback`
-  * Menerima parameter `code` dan `state`.
-  * Sistem memverifikasi kecocokan `state` di sesi web untuk mencegah serangan CSRF.
-  * Worker/controller menukarkan `code` ke server ORCID untuk memperoleh ORCID iD dan access token pengguna.
-  * Rekaman disimpan pada tabel `orcid_connections` dan ditautkan ke akun pengguna yang sedang aktif.
+* **Aktivasi:** isi `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET`, `ORCID_REDIRECT_URI` (`<APP_URL>/auth/orcid/callback`), dan `ORCID_SANDBOX=true` untuk sandbox. Tanpa kredensial, tombol dan halaman tautan menampilkan bahwa integrasi belum aktif.
+* **Menautkan:** pengguna masuk membuka `Akun ORCID` (`/account/orcid`) lalu `Tautkan ORCID iD`. State acak 40 karakter disimpan di sesi dan **sekali pakai**; `code` ditukar ke `/oauth/token`. Hanya ORCID iD (divalidasi format dan checksum ISO 7064 mod 11-2) dan nama tampilan yang disimpan; token akses dibuang.
+* **Aturan:** satu ORCID iD hanya untuk satu akun (`409`), satu akun satu iD (menautkan ulang menggantikan), putus tautan tersedia, semua aksi masuk `audit_logs`.
+* **Masuk dengan ORCID:** `/auth/orcid/login` hanya meloloskan akun yang sudah tertaut, aktif, email terverifikasi, dan tidak sedang terkunci (lockout 15 menit tetap berlaku). Sesi dicatat di `auth_sessions` seperti login biasa.
+* **Validasi kontributor:** field ORCID iD pada pengajuan naskah kini memeriksa checksum, bukan hanya format. ORCID dengan checksum salah juga tidak dikirim ke Crossref.
 
 ---
 
 ## 3. Registrasi DOI Crossref (Transactional Outbox Worker)
 
-Pendaftaran Digital Object Identifier (DOI) untuk artikel yang telah resmi diterbitkan dijalankan secara asinkron agar tidak membebani proses penerbitan isu:
+Pendaftaran DOI dijalankan asinkron agar penerbitan edisi tidak bergantung pada Crossref. Implementasi: `Crossref\CrossrefMetadataBuilder`, `Crossref\CrossrefDepositService`, tabel `crossref_deposits`, perintah `crossref:deposit`.
 
-* **Pemicu:** Ketika Editor in Chief menyetujui penerbitan isu (`publishIssue`), sistem mencatat event ke tabel `outbox_messages` dengan tipe `crossref.deposit`.
-* **Worker Eksekusi:** ACA Dedicated Worker membaca outbox yang berstatus `pending` dan memformat data metadata artikel ke dalam XML skema Crossref.
-* **Pengiriman:** Mengirimkan payload XML ke Crossref Deposit API via HTTP POST dengan kredensial institusi.
-* **Idempotensi & Retry:** Jika server Crossref mengalami gangguan (timeout/5xx), worker melakukan *exponential backoff retry* dengan DOI yang tetap sama tanpa menduplikasi data. Kegagalan deposit Crossref tidak membatalkan status terbitnya artikel di portal.
+* **Penetapan DOI:** DOI artikel dibentuk saat artikel masuk edisi (`<doi_prefix edisi>.<nomor urut>`, prefix harus berformat `10.NNNN/...`) dan disimpan di `issue_articles.doi`.
+* **Pemicu:** `publishIssue` mencatat pesan `crossref.deposit` ke `outbox_messages` dalam transaksi yang sama dengan penerbitan (hanya bila `CROSSREF_ENABLED=true`, kredensial lengkap, dan ada artikel ber-DOI).
+* **Worker:** `ProcessOutboxJob` (tiap menit) menyusun XML Crossref 5.3.1 (jurnal, edisi, artikel, kontributor, ORCID, abstrak JATS, lisensi AccessIndicators, halaman, `doi_data`) lalu POST multipart `doMDUpload` ke `https://test.crossref.org/servlet/deposit` (`CROSSREF_TEST_MODE=true`) atau `https://doi.crossref.org/servlet/deposit`.
+* **Retry:** timeout, kegagalan koneksi, HTTP 5xx/408/429 dijadwalkan ulang (backoff 5 dan 10 menit, maksimal 3 percobaan). HTTP 401/403 (kredensial) dan 4xx lain, DOI tidak sah, atau edisi tanpa artikel layak gagal permanen tanpa diulang. DOI selalu sama antarpercobaan; `batch_id` baru per percobaan. Riwayat tiap percobaan ada di `crossref_deposits` (status, HTTP status, kutipan respons; kredensial tidak pernah disimpan).
+* **Isolasi kegagalan:** gagalnya deposit tidak membatalkan atau mengubah status terbit artikel.
+* **Operasi manual:** `php artisan crossref:deposit <id-edisi> --dry-run` mencetak XML tanpa akun Crossref; tanpa `--dry-run` menjadwalkan deposit ulang.
+* **Makna `submitted`:** Crossref menerima berkas (HTTP 2xx). Hasil pemrosesan akhir (DOI terdaftar atau galat skema) dikirim Crossref ke email depositor dan **belum** dibaca otomatis oleh SIRIDA.
+
+---
+
+## Batasan pengujian dan verifikasi
+
+Semua tes berjalan otomatis tanpa jaringan (`composer test`). Yang terbukti dan yang belum:
+
+| Integrasi | Terbukti oleh tes otomatis | Belum terbukti (butuh akun/izin di luar kapasitas proyek) |
+| --- | --- | --- |
+| OAI-PMH | Seluruh verb dan kode error; respons divalidasi terhadap XSD resmi OAI-PMH 2.0, `oai_dc`, dan `oai-identifier` (fixture di `tests/Fixtures/oai`); pemaketan, filter, tidak ada kebocoran data privat | Pemanenan oleh agregator sungguhan (Google Scholar, SINTA, Garuda, DOAJ) dan validator OAI publik terhadap instance yang dapat diakses internet |
+| ORCID | Logika OAuth kita dengan HTTP palsu: URL otorisasi, state sekali pakai, penukaran kode, penolakan, unik per akun, kelayakan login, audit | Alur sungguhan ke `orcid.org` atau `sandbox.orcid.org`: butuh client ID/secret yang didaftarkan dan redirect URI yang sah. Bentuk respons ORCID diasumsikan dari dokumentasi publik ORCID |
+| Crossref | XML valid terhadap XSD Crossref 5.3.1 (fixture di `tests/Fixtures/crossref`), isi berkas multipart yang dikirim, retry/backoff, kegagalan permanen, antrean outbox saat publikasi | Deposit sungguhan: butuh keanggotaan atau sponsor Crossref (berbayar), DOI prefix, dan akun deposit, bahkan untuk `test.crossref.org`. Penerimaan XML oleh server Crossref, hasil pemrosesan, dan registrasi DOI nyata belum pernah diuji |
+
+Karena itu, status fitur Crossref dan ORCID adalah **diimplementasikan dan diuji terhadap spesifikasi publik, belum diuji terhadap layanan asli**. Sebelum produksi, jalankan satu deposit ke `test.crossref.org` dan satu alur ORCID sandbox dengan kredensial institusi.
 
 ---
 
