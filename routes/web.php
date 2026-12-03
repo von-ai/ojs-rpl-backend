@@ -13,6 +13,7 @@ use App\Http\Controllers\EditorialMediationController;
 use App\Http\Controllers\Eic\EditorInChiefController;
 use App\Http\Controllers\JournalManager\JournalManagerController;
 use App\Http\Controllers\LayoutEditor\LayoutEditorSubmissionController;
+use App\Http\Controllers\OaiPmhController;
 use App\Http\Controllers\Proofreader\ProofreaderSubmissionController;
 use App\Http\Controllers\PublicationPermissionController;
 use App\Http\Controllers\PublicJournalController;
@@ -50,6 +51,9 @@ Route::name('journal.')->group(function () {
     Route::get('/announcements', [PublicJournalController::class, 'announcements'])->name('announcements.index');
     Route::get('/announcements/{id}', [PublicJournalController::class, 'showAnnouncement'])->name('announcements.show');
 });
+
+// Antarmuka pemanenan metadata OAI-PMH 2.0 untuk agregator/indeksator (NF Interoperabilitas)
+Route::match(['get', 'post'], '/oai', OaiPmhController::class)->middleware('throttle:oai')->name('oai');
 
 Route::middleware(['guest', 'throttle:identity'])->group(function () {
     Route::get('/password/forgot', [PasswordResetController::class, 'requestForm'])->name('password.request');
