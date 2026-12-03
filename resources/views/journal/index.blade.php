@@ -25,55 +25,55 @@
     <!-- 2. Pita Statistik Sederhana di Bawah Hero (Tipografi Inter, Palet SIRIDA) -->
     <section class="bg-white border-b border-divider" aria-label="Ringkasan statistik portal jurnal">
         <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-            <dl class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-divider">
-                <a href="{{ route('journal.journals.index') }}" class="group block py-6 sm:py-8 pr-4 lg:pr-8 hover:bg-canvas transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-maroon">
-                    <dt class="text-xs font-semibold uppercase tracking-wider text-gray-600">
+            <ul role="list" class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-divider">
+                <li><a href="{{ route('journal.journals.index') }}" class="group block py-6 sm:py-8 pr-4 lg:pr-8 hover:bg-canvas transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-maroon">
+                    <span class="block text-xs font-semibold uppercase tracking-wider text-gray-600">
                         Jurnal Aktif
-                    </dt>
-                    <dd class="font-sans text-3xl sm:text-4xl font-extrabold text-gray-900 group-hover:text-brand-maroon tabular-nums mt-1.5 transition-colors">
+                    </span>
+                    <span class="block font-sans text-3xl sm:text-4xl font-extrabold text-gray-900 group-hover:text-brand-maroon tabular-nums mt-1.5 transition-colors">
                         {{ number_format($summary['total_journals']) }}
-                    </dd>
+                    </span>
                     <span class="text-xs text-gray-600 mt-1 block">
                         Katalog jurnal BRIDA Makassar
                     </span>
-                </a>
+                </a></li>
 
-                <a href="{{ route('journal.articles.search') }}" class="group block py-6 sm:py-8 pl-4 lg:px-8 border-l lg:border-l-0 border-divider hover:bg-canvas transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-maroon">
-                    <dt class="text-xs font-semibold uppercase tracking-wider text-gray-600">
+                <li><a href="{{ route('journal.articles.search') }}" class="group block py-6 sm:py-8 pl-4 lg:px-8 border-l lg:border-l-0 border-divider hover:bg-canvas transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-maroon">
+                    <span class="block text-xs font-semibold uppercase tracking-wider text-gray-600">
                         Artikel Terbit
-                    </dt>
-                    <dd class="font-sans text-3xl sm:text-4xl font-extrabold text-gray-900 group-hover:text-brand-maroon tabular-nums mt-1.5 transition-colors">
+                    </span>
+                    <span class="block font-sans text-3xl sm:text-4xl font-extrabold text-gray-900 group-hover:text-brand-maroon tabular-nums mt-1.5 transition-colors">
                         {{ number_format($summary['total_articles']) }}
-                    </dd>
+                    </span>
                     <span class="text-xs text-gray-600 mt-1 block">
                         Lolos double-blind peer review
                     </span>
-                </a>
+                </a></li>
 
-                <a href="{{ route('journal.archives') }}" class="group block py-6 sm:py-8 pr-4 lg:px-8 hover:bg-canvas transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-maroon">
-                    <dt class="text-xs font-semibold uppercase tracking-wider text-gray-600">
+                <li><a href="{{ route('journal.archives') }}" class="group block py-6 sm:py-8 pr-4 lg:px-8 hover:bg-canvas transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-maroon">
+                    <span class="block text-xs font-semibold uppercase tracking-wider text-gray-600">
                         Edisi Terbit
-                    </dt>
-                    <dd class="font-sans text-3xl sm:text-4xl font-extrabold text-gray-900 group-hover:text-brand-maroon tabular-nums mt-1.5 transition-colors">
+                    </span>
+                    <span class="block font-sans text-3xl sm:text-4xl font-extrabold text-gray-900 group-hover:text-brand-maroon tabular-nums mt-1.5 transition-colors">
                         {{ number_format($summary['total_issues']) }}
-                    </dd>
+                    </span>
                     <span class="text-xs text-gray-600 mt-1 block">
                         Volume &amp; arsip publikasi resmi
                     </span>
-                </a>
+                </a></li>
 
-                <a href="{{ route('journal.about.policies') }}" class="group block py-6 sm:py-8 pl-4 lg:pl-8 border-l lg:border-l-0 border-divider hover:bg-canvas transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-maroon">
-                    <dt class="text-xs font-semibold uppercase tracking-wider text-gray-600">
+                <li><a href="{{ route('journal.about.policies') }}" class="group block py-6 sm:py-8 pl-4 lg:pl-8 border-l lg:border-l-0 border-divider hover:bg-canvas transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-maroon">
+                    <span class="block text-xs font-semibold uppercase tracking-wider text-gray-600">
                         Unduhan PDF
-                    </dt>
-                    <dd class="font-sans text-3xl sm:text-4xl font-extrabold text-gray-900 group-hover:text-brand-maroon tabular-nums mt-1.5 transition-colors">
+                    </span>
+                    <span class="block font-sans text-3xl sm:text-4xl font-extrabold text-gray-900 group-hover:text-brand-maroon tabular-nums mt-1.5 transition-colors">
                         {{ number_format($summary['pdf_downloads']) }}
-                    </dd>
+                    </span>
                     <span class="text-xs text-gray-600 mt-1 block">
                         Open Access &middot; Biaya {{ $apcLabel }}
                     </span>
-                </a>
-            </dl>
+                </a></li>
+            </ul>
         </div>
     </section>
 
