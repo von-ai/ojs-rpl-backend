@@ -205,6 +205,12 @@ class CopyeditorServiceTest extends TestCase
         $this->scanTestUploads();
         $approval = $this->service->requestAuthorApproval($this->copyedit);
         $this->service->approveByAuthor($approval, $this->author);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'copyedit.author_approved',
+            'resource_type' => 'copyedit',
+            'resource_id' => $this->copyedit->id,
+            'actor_id' => $this->author->id,
+        ]);
 
         // 4. Now ready
         $readiness = $this->service->checkHandoffReadiness($this->copyedit);
@@ -230,6 +236,12 @@ class CopyeditorServiceTest extends TestCase
         );
 
         $this->assertDatabaseHas('layout_assignments', ['id' => $assignment->id]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'copyedit.handoff_completed',
+            'resource_id' => $this->copyedit->id,
+            'actor_id' => $this->copyEditor->id,
+            'effective_role' => 'copyeditor',
+        ]);
         $this->assertEquals('completed', $this->copyedit->fresh()->status);
         $this->assertEquals('in_production', $this->submission->fresh()->status);
     }
