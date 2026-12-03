@@ -6,6 +6,7 @@ namespace App\Services\Payment;
 
 use App\Jobs\SendReviewNotice;
 use App\Models\ArticlePayment;
+use App\Models\AuditLog;
 use App\Models\FileEntry;
 use App\Models\Journal;
 use App\Models\Submission;
@@ -167,7 +168,7 @@ class ArticlePaymentService
                 throw new DomainException('Nominal pembayaran belum memenuhi tagihan APC.');
             }
 
-            return DB::transaction(function () use ($payment, $verifier, $notes): ArticlePayment {
+            return DB::transaction(function () use ($payment, $verifier, $role, $notes): ArticlePayment {
                 $payment->update([
                     'status' => 'verified',
                     'verified_by' => $verifier->id,
@@ -175,6 +176,7 @@ class ArticlePaymentService
                     'verification_notes' => $notes ? trim($notes) : 'Pembayaran sah dan telah diverifikasi oleh dewan redaksi/pengelola jurnal.',
                     'version' => $payment->version + 1,
                 ]);
+                AuditLog::recordAction($verifier, $role, 'payment.verified', 'article_payment', $payment->id, $payment->submission->journal_id, ['submission_number' => $payment->submission->submission_number]);
 
                 return $payment->fresh();
             });
@@ -197,7 +199,7 @@ class ArticlePaymentService
                 throw new DomainException('Alasan penolakan bukti pembayaran wajib diisi.');
             }
 
-            return DB::transaction(function () use ($payment, $verifier, $reason): ArticlePayment {
+            return DB::transaction(function () use ($payment, $verifier, $role, $reason): ArticlePayment {
                 $payment->update([
                     'status' => 'rejected',
                     'verified_by' => $verifier->id,
@@ -205,6 +207,7 @@ class ArticlePaymentService
                     'verification_notes' => trim($reason),
                     'version' => $payment->version + 1,
                 ]);
+                AuditLog::recordAction($verifier, $role, 'payment.rejected', 'article_payment', $payment->id, $payment->submission->journal_id, ['submission_number' => $payment->submission->submission_number], trim($reason));
 
                 $recipient = $payment->user?->email;
                 if ($recipient) {
@@ -237,7 +240,7 @@ class ArticlePaymentService
                 throw new DomainException('Alasan pembebasan biaya (waiver) wajib diisi.');
             }
 
-            return DB::transaction(function () use ($payment, $verifier, $reason): ArticlePayment {
+            return DB::transaction(function () use ($payment, $verifier, $role, $reason): ArticlePayment {
                 $payment->update([
                     'status' => 'waived',
                     'verified_by' => $verifier->id,
@@ -245,6 +248,7 @@ class ArticlePaymentService
                     'verification_notes' => trim($reason),
                     'version' => $payment->version + 1,
                 ]);
+                AuditLog::recordAction($verifier, $role, 'payment.waived', 'article_payment', $payment->id, $payment->submission->journal_id, ['submission_number' => $payment->submission->submission_number], trim($reason));
 
                 return $payment->fresh();
             });

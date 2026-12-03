@@ -320,6 +320,7 @@ class AuthorPaymentWorkflowTest extends TestCase
 
         // Naskah kini dianggap payment cleared
         $this->assertTrue($submission->fresh()->isPaymentCleared());
+        $this->assertDatabaseHas('audit_logs', ['action' => 'payment.verified', 'resource_type' => 'article_payment', 'resource_id' => $payment->id, 'journal_id' => $submission->journal_id]);
 
         $this->actingAs($this->author)->post(route('author.submissions.payment.store', $submission->id), [
             'payment_proof' => UploadedFile::fake()->create('pengganti.pdf', 1, 'application/pdf'),
