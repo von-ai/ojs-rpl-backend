@@ -91,6 +91,16 @@ class Article extends Model
     }
 
     /**
+     * Entri daftar isi edisi yang memuat artikel ini (menyimpan DOI dan halaman).
+     *
+     * @return HasMany<IssueArticle, $this>
+     */
+    public function issueEntries(): HasMany
+    {
+        return $this->hasMany(IssueArticle::class);
+    }
+
+    /**
      * @return HasMany<ArticleMetric, $this>
      */
     public function metrics(): HasMany
