@@ -28,6 +28,14 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // ORCID Public API (OAuth 2.0 authorization code, scope /authenticate). Kosongkan client_id/secret untuk menonaktifkan.
+    'orcid' => [
+        'client_id' => env('ORCID_CLIENT_ID'),
+        'client_secret' => env('ORCID_CLIENT_SECRET'),
+        'redirect_uri' => env('ORCID_REDIRECT_URI'),
+        'sandbox' => (bool) env('ORCID_SANDBOX', false),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
