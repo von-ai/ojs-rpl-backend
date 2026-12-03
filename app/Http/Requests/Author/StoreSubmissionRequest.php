@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Author;
 
 use App\Models\Submission;
+use App\Rules\OrcidId;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -112,7 +113,7 @@ class StoreSubmissionRequest extends FormRequest
             $rules['contributors.*.family_name'] = ['nullable', 'string', 'max:100'];
             $rules['contributors.*.email'] = ['required', 'email', 'max:255'];
             $rules['contributors.*.affiliation'] = ['required', 'string', 'min:1', 'max:255'];
-            $rules['contributors.*.orcid_id'] = ['nullable', 'string', 'regex:/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/'];
+            $rules['contributors.*.orcid_id'] = ['nullable', 'string', 'regex:/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/', new OrcidId];
             $rules['contributors.*.sequence'] = ['nullable', 'integer', 'min:1'];
             $rules['contributors.*.corresponding'] = ['required'];
         } else {
@@ -124,7 +125,7 @@ class StoreSubmissionRequest extends FormRequest
             $rules['contributors.*.given_name'] = ['nullable', 'string', 'max:100'];
             $rules['contributors.*.email'] = ['nullable', 'email', 'max:255'];
             $rules['contributors.*.affiliation'] = ['nullable', 'string', 'max:255'];
-            $rules['contributors.*.orcid_id'] = ['nullable', 'string', 'regex:/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/'];
+            $rules['contributors.*.orcid_id'] = ['nullable', 'string', 'regex:/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/', new OrcidId];
             $rules['contributors.*.sequence'] = ['nullable', 'integer', 'min:1'];
             $rules['contributors.*.corresponding'] = ['nullable'];
         }
