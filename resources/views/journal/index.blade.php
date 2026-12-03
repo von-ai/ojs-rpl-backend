@@ -9,9 +9,6 @@
         $apcLabel = $isPaid ? ($journal->apc_fee ?: 'Berbayar') : 'Rp 0';
     @endphp
 
-    <!-- Call For Papers Announcement Banner -->
-    <x-journal.announcement-banner :announcement="$viewModel->announcement()" />
-
     <!-- 1. Hero Editorial SIRIDA (Pencarian Besar + Carousel Sampul Semua Edisi Jurnal) -->
     <x-journal.flagship-hero
         :slides="$viewModel->heroSlides()"
@@ -19,6 +16,11 @@
         :currentIssue="$viewModel->currentIssue()"
         :indexingData="$viewModel->indexingData()"
     />
+
+    <!-- Call For Papers Announcement Banner.
+         Harus berada di bawah hero: header publik berposisi fixed (transparan) di beranda,
+         sehingga elemen apa pun di atas hero akan tertimpa topbar. -->
+    <x-journal.announcement-banner :announcement="$viewModel->announcement()" />
 
     <!-- 2. Pita Statistik Sederhana di Bawah Hero (Tipografi Inter, Palet SIRIDA) -->
     <section class="bg-white border-b border-divider" aria-label="Ringkasan statistik portal jurnal">
