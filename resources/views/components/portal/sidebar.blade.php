@@ -94,6 +94,13 @@
     </nav>
 
     <div class="p-3 border-t border-divider shrink-0 bg-gray-50/50 sidebar-footer">
+        <a
+            href="{{ route('orcid.show') }}"
+            class="w-full group flex items-center gap-3 px-3 py-2 mb-1 text-xs font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition duration-150 sidebar-nav-item"
+        >
+            <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#a6ce39] text-[8px] font-bold text-white" aria-hidden="true">iD</span>
+            <span class="truncate sidebar-label">Akun ORCID</span>
+        </a>
         <form action="{{ route('logout') }}" method="POST" class="m-0">
             @csrf
             <button

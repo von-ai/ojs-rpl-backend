@@ -24,6 +24,12 @@
                     </x-alert>
                 @endif
 
+                @if (session('error'))
+                    <x-alert type="error" class="mb-5">
+                        {{ session('error') }}
+                    </x-alert>
+                @endif
+
                 <!-- Global Error Banner Component -->
                 @if ($errors->any())
                     <x-alert type="error" title="Gagal Masuk" class="mb-5">
@@ -131,6 +137,16 @@
                         </x-button>
                     </div>
                 </form>
+
+                @if (app(\App\Services\Identity\OrcidService::class)->isConfigured())
+                    <div class="mt-5 flex items-center gap-3 text-[11px] text-gray-400">
+                        <span class="h-px flex-1 bg-outline-variant"></span>atau<span class="h-px flex-1 bg-outline-variant"></span>
+                    </div>
+                    <a href="{{ route('orcid.login') }}" class="mt-5 flex w-full items-center justify-center gap-2 rounded-lg border border-outline-variant bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+                        <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#a6ce39] text-[10px] font-bold text-white" aria-hidden="true">iD</span>
+                        Masuk dengan ORCID
+                    </a>
+                @endif
             </div>
 
             <!-- Bottom Register Link Inside Card -->
