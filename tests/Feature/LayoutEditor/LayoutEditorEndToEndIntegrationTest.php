@@ -194,11 +194,13 @@ class LayoutEditorEndToEndIntegrationTest extends TestCase
         $this->actingAs($layoutEditor);
         $this->post('/layouteditor/request-final-approval', ['submission_id' => $submission->submission_number])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('galley_approvals', ['galley_id' => $galleyV2->id, 'stage' => 'editor_requested', 'approved_at' => null]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'galley.final_approval_requested', 'resource_type' => 'galley', 'resource_id' => $galleyV2->id, 'effective_role' => 'layout_editor']);
         $this->assertNull($galleyV2->fresh()->approved_checksum);
         $eic = User::where('status', 'active')->whereNotNull('email_verified_at')->whereHas('userRoles', fn ($q) => $q->where('journal_id', $submission->journal_id)->where('role_code', 'editor_in_chief'))->firstOrFail();
         $this->actingAs($eic);
         $this->post(route('eic.submissions.approve-galley', $submission->id), ['notes' => 'Galai final disetujui.'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('galley_approvals', ['galley_id' => $galleyV2->id, 'stage' => 'editor_final', 'approved_by' => $eic->id]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'galley.final_approved', 'resource_type' => 'galley', 'resource_id' => $galleyV2->id, 'actor_id' => $eic->id]);
         $this->assertSame('approved', $galleyV2->fresh()->stage);
         $this->assertSame($galleyV2->checksum_sha256, $galleyV2->fresh()->approved_checksum);
 

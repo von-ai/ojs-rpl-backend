@@ -8,6 +8,7 @@ use App\Mail\LayoutEditor\FinalApprovalRequestedMail;
 use App\Mail\LayoutEditor\LayoutEditorAssignedMail;
 use App\Mail\LayoutEditor\ProductionEscalatedMail;
 use App\Mail\LayoutEditor\ProofreadingRequestedMail;
+use App\Models\AuditLog;
 use App\Models\FileEntry;
 use App\Models\Galley;
 use App\Models\GalleyApproval;
@@ -339,6 +340,11 @@ class LayoutEditorService
                 // Perbarui status submission menjadi siap terbit
                 $submission->status = 'in_production';
                 $submission->save();
+
+                AuditLog::recordAction($actor, 'layout_editor', 'galley.final_approval_requested', 'galley', $activeGalley->id, $submission->journal_id, [
+                    'approval_id' => $approval->id,
+                    'submission_id' => $submission->id,
+                ]);
 
                 try {
                     $eic = User::where('status', 'active')->whereNotNull('email_verified_at')->whereHas('userRoles', fn ($q) => $q->where('journal_id', $submission->journal_id)->where('role_code', 'editor_in_chief'))->first();
