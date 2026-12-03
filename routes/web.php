@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Auth\JournalSwitchController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\OrcidController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegistrationController;
 use App\Http\Controllers\Auth\RoleSwitchController;
@@ -77,7 +78,14 @@ Route::middleware('throttle:identity')->group(function () {
     Route::post('/email/resend', [RegistrationController::class, 'resend'])->name('verification.resend');
 });
 
+// ORCID OAuth: callback tanpa middleware auth karena dipakai juga untuk login (intent disimpan di sesi).
+Route::get('/auth/orcid/login', [OrcidController::class, 'login'])->middleware(['guest', 'throttle:login'])->name('orcid.login');
+Route::get('/auth/orcid/callback', [OrcidController::class, 'callback'])->middleware('throttle:login')->name('orcid.callback');
+
 Route::middleware('auth')->group(function () {
+    Route::get('/account/orcid', [OrcidController::class, 'show'])->name('orcid.show');
+    Route::get('/auth/orcid/link', [OrcidController::class, 'link'])->name('orcid.link');
+    Route::delete('/account/orcid', [OrcidController::class, 'destroy'])->name('orcid.unlink');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::post('/auth/switch-role', [RoleSwitchController::class, 'switchRole'])->name('role.switch');
     Route::post('/auth/switch-journal', [JournalSwitchController::class, 'switchJournal'])->name('journal.switch');
@@ -293,7 +301,7 @@ Route::get('/dashboard', function () {
 
 // Portal Publik Multi-Tenancy per Instansi Jurnal (/{journalSlug})
 Route::prefix('{journalSlug}')
-    ->where(['journalSlug' => '^(?!author|eic|section-editor|reviewer|copyeditor|layouteditor|journalmanager|proofreader|sysadmin|login|register|logout|dashboard|password|email|articles|issues|archives|about|announcements|submissions|journals|cover$)[^/]+$'])
+    ->where(['journalSlug' => '^(?!author|eic|section-editor|reviewer|copyeditor|layouteditor|journalmanager|proofreader|sysadmin|login|register|logout|dashboard|password|email|oai|auth|account|articles|issues|archives|about|announcements|submissions|journals|cover$)[^/]+$'])
     ->name('journal.scoped.')->group(function () {
         Route::get('/', [PublicJournalController::class, 'index'])->name('index');
         Route::get('/cover', [PublicJournalController::class, 'showJournalCover'])->name('cover');
