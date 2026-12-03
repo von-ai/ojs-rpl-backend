@@ -1,5 +1,12 @@
 # Catatan Perubahan & Arsitektur (Changelog)
 
+## Integrasi Eksternal OAI-PMH, ORCID, dan Crossref — 3 Desember 2026
+
+* **OAI-PMH 2.0 (`/oai`):** enam verb dengan Dublin Core, set per jurnal, resumption token bertanda tangan, dan kode error sesuai spesifikasi. Respons divalidasi terhadap XSD resmi pada pengujian.
+* **ORCID:** penautan dan login lewat OAuth 2.0 authorization code (scope `/authenticate`), tabel `orcid_connections`, dan validasi checksum ORCID iD pada pengajuan naskah.
+* **Crossref:** pembuatan XML deposit 5.3.1 divalidasi terhadap XSD, deposit lewat transactional outbox dengan retry/backoff, riwayat di `crossref_deposits`, dan perintah `crossref:deposit` (termasuk `--dry-run`).
+* **Batasan:** ORCID dan Crossref belum diuji terhadap layanan asli karena membutuhkan kredensial dan keanggotaan institusi. Rincian ada di [panduan integrasi](integration-guide.md#batasan-pengujian-dan-verifikasi).
+
 ## Refaktor Arsitektur: Peralihan ke Pure Modular Monolith — 22 Oktober 2026
 
 * **Peniadaan API Service:** Mengeliminasi seluruh spesifikasi OpenAPI 1.0.0 (196 operasi) dan dependensi ekosistem kontrak (`@redocly/cli`, `ajv`, `yaml`).
