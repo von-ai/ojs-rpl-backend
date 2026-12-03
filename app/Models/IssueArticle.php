@@ -15,6 +15,7 @@ class IssueArticle extends Model
 
     protected $fillable = [
         'issue_id',
+        'article_id',
         'submission_id',
         'position',
         'pages',
@@ -33,6 +34,14 @@ class IssueArticle extends Model
     public function issue(): BelongsTo
     {
         return $this->belongsTo(Issue::class);
+    }
+
+    /**
+     * @return BelongsTo<Article, $this>
+     */
+    public function article(): BelongsTo
+    {
+        return $this->belongsTo(Article::class);
     }
 
     /**
