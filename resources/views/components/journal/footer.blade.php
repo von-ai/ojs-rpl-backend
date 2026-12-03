@@ -14,9 +14,9 @@
                 <p class="text-xs text-gray-500 leading-relaxed font-normal [text-wrap:pretty]">
                     {{ $footerData['description'] ?? 'Publikasi berkala ilmiah resmi Badan Riset dan Inovasi Daerah Kota Makassar yang berfokus pada hasil penelitian terapan, kebijakan publik, inovasi perkotaan, dan teknologi daerah.' }}
                 </p>
-                <div class="text-[11px] text-gray-400 space-y-0.5">
-                    <p>p-ISSN: <strong class="font-medium text-gray-600">{{ $footerData['p_issn'] ?? '2985-789X' }}</strong></p>
-                    <p>e-ISSN: <strong class="font-medium text-gray-600">{{ $footerData['e_issn'] ?? '2985-8888' }}</strong></p>
+                <div class="text-[11px] text-gray-600 space-y-0.5">
+                    <p>p-ISSN: <strong class="font-medium text-gray-800">{{ $footerData['p_issn'] ?? '2985-789X' }}</strong></p>
+                    <p>e-ISSN: <strong class="font-medium text-gray-800">{{ $footerData['e_issn'] ?? '2985-8888' }}</strong></p>
                 </div>
             </div>
 
