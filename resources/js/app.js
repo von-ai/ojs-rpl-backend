@@ -123,13 +123,16 @@ function initCustomDropdowns() {
         const enabledItems = () => items.filter(item => item.getAttribute('aria-disabled') !== 'true' && !item.hidden);
         const isOpen = () => button.getAttribute('aria-expanded') === 'true';
         const fieldLabel = select?.id && [...document.querySelectorAll('label[for]')].find(el => el.htmlFor === select.id);
-        if (fieldLabel && !button.hasAttribute('aria-label')) button.setAttribute('aria-label', fieldLabel.textContent.trim());
-        if (!button.hasAttribute('aria-label')) button.setAttribute('aria-label', container.dataset.dropdown || 'Pilih opsi');
+        const baseName = button.getAttribute('aria-label') || (fieldLabel ? fieldLabel.textContent.trim() : '') || container.dataset.dropdown || 'Pilih opsi';
+        // Nama aksesibel memuat teks yang terlihat (WCAG 2.5.3 Label in Name).
+        const syncName = () => button.setAttribute('aria-label', label && label.textContent.trim() ? `${label.textContent.trim()}: ${baseName}` : baseName);
+        syncName();
         if (select) { select.tabIndex = -1; select.setAttribute('aria-hidden', 'true'); }
         const sync = () => {
             if (!select) return;
             const option = select.selectedOptions[0];
             if (label) label.textContent = option?.textContent.trim() || container.dataset.placeholder || 'Pilih opsi...';
+            syncName();
             button.disabled = select.disabled;
             button.setAttribute('aria-required', String(select.required));
             items.forEach(item => {
@@ -442,7 +445,7 @@ window.addEventListener('pageshow', function (event) {
                 const title = valid === 'normal'
                     ? 'Perbesar ukuran teks (Besar)'
                     : (valid === 'lg' ? 'Perbesar ukuran teks (Sangat Besar)' : 'Kembalikan ukuran teks normal');
-                btn.setAttribute('aria-label', title);
+                btn.setAttribute('aria-label', `${label}: ${title}`);
                 btn.setAttribute('title', title);
                 btn.setAttribute('aria-pressed', valid !== 'normal' ? 'true' : 'false');
                 const span = btn.querySelector('[data-text-scale-label]');

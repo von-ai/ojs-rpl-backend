@@ -215,6 +215,8 @@ class EditorInChiefWorkflowTest extends TestCase
             'note' => 'Mohon ditugaskan 2 reviewer mitra bestari independen.',
         ]);
 
+        $this->assertDatabaseHas('audit_logs', ['action' => 'submission.section_editor_assigned', 'resource_id' => $this->submission->id, 'actor_id' => $this->eic->id]);
+
         $this->submission->refresh();
         $this->assertSame('in_review', $this->submission->status);
         Queue::assertPushed(SendReviewNotice::class, fn (SendReviewNotice $job) => $job->email === $this->sectionEditor->email
@@ -257,6 +259,7 @@ class EditorInChiefWorkflowTest extends TestCase
             'decision' => 'revisions_required',
             'status' => 'sent',
         ]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'submission.editorial_decision', 'resource_id' => $this->submission->id, 'actor_id' => $this->eic->id]);
         Queue::assertPushed(SendReviewNotice::class, fn (SendReviewNotice $job) => $job->email === $this->author->email
             && $job->subject === 'Keputusan editorial SIRIDA');
     }
@@ -843,6 +846,12 @@ class EditorInChiefWorkflowTest extends TestCase
         $this->assertDatabaseHas('copyedits', [
             'submission_id' => $this->submission->id,
             'copy_editor_id' => $secondCopyeditor->id,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'copyedit.copyeditor_assigned',
+            'resource_type' => 'copyedit',
+            'actor_id' => $this->eic->id,
+            'effective_role' => 'editor_in_chief',
         ]);
         Queue::assertPushed(SendReviewNotice::class, fn (SendReviewNotice $job) => $job->email === $secondCopyeditor->email);
     }

@@ -6,6 +6,7 @@ namespace App\Services\Outbox;
 
 use App\Exceptions\RetryableOutboxException;
 use App\Mail\SecurityAccountLockedMail;
+use App\Mail\SubmissionReceivedMail;
 use App\Services\Crossref\CrossrefDepositService;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -84,6 +85,7 @@ class OutboxProcessorService
     {
         match ($type) {
             'security.account_locked_email' => $this->handleAccountLockedEmail($payload),
+            'submission.received_email' => $this->handleSubmissionReceivedEmail($payload),
             CrossrefDepositService::MESSAGE_TYPE => app(CrossrefDepositService::class)->deposit($payload),
             default => throw new InvalidArgumentException('Tipe pesan outbox tidak didukung.'),
         };
@@ -105,5 +107,24 @@ class OutboxProcessorService
         }
 
         Mail::to($email)->send(new SecurityAccountLockedMail($username, $lockedUntil, $occurredAt));
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function handleSubmissionReceivedEmail(array $payload): void
+    {
+        $email = $payload['email'] ?? null;
+        if (! is_string($email) || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Alamat email tujuan tidak valid.');
+        }
+
+        $name = $payload['name'] ?? 'Penulis';
+        $number = $payload['submission_number'] ?? null;
+        $title = $payload['title'] ?? null;
+        $submittedAt = $payload['submitted_at'] ?? now()->toIso8601String();
+        if (! is_string($name) || ! is_string($number) || ! is_string($title) || ! is_string($submittedAt)) {
+            throw new InvalidArgumentException('Data notifikasi pengajuan tidak valid.');
+        }
+
+        Mail::to($email)->send(new SubmissionReceivedMail($name, $number, $title, $submittedAt));
     }
 }

@@ -161,10 +161,10 @@
                                 <button
                                     type="button"
                                     data-hero-next-peek
-                                    aria-label="Tampilkan edisi berikutnya: {{ $nextSlide['name'] }}"
                                     class="hidden sm:block absolute right-0 top-1/2 -translate-y-1/2 scale-[0.84] opacity-75 hover:opacity-100 hover:translate-x-1 transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-lg"
                                     title="Berikutnya: {{ $nextSlide['name'] }}"
                                 >
+                                    <span class="sr-only">Tampilkan edisi berikutnya: </span>
                                     <x-journal.cover-card
                                         :journal="$nextSlide"
                                         :issue="['volume_label' => $nextSlide['volume_label']]"
@@ -196,6 +196,7 @@
                         @foreach($slideItems as $idx => $slide)
                             <button
                                 type="button"
+                                role="tab"
                                 data-hero-dot="{{ $idx }}"
                                 aria-label="Tampilkan {{ $slide['name'] }}"
                                 aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"

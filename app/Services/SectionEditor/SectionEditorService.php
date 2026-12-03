@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\SectionEditor;
 
 use App\Jobs\SendReviewNotice;
+use App\Models\AuditLog;
 use App\Models\EditorialDecision;
 use App\Models\FileEntry;
 use App\Models\ReviewAssignment;
@@ -233,6 +234,11 @@ class SectionEditorService
                 'deadline_version' => 1,
                 'version' => 1,
                 'invitation_message' => $data['invitation_message'] ?? null,
+            ]);
+
+            AuditLog::recordAction($actor, 'section_editor', 'review.reviewer_assigned', 'review_assignment', $assignment->id, $round->submission->journal_id, [
+                'reviewer_id' => $reviewer->id,
+                'submission_number' => $round->submission->submission_number,
             ]);
 
             SendReviewNotice::dispatch($reviewer->email, 'Undangan telaah naskah SIRIDA',

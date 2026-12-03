@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Author;
 
+use App\Models\AuditLog;
 use App\Models\FileEntry;
 use App\Models\ReviewAnnotation;
 use App\Models\Revision;
@@ -18,6 +19,7 @@ use DomainException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -208,6 +210,10 @@ class AuthorSubmissionService
                         ->delete();
                 }
 
+                if (! $isDraft) {
+                    $this->recordSubmissionReceived($submission, $author);
+                }
+
                 return $submission;
             });
         } catch (\Throwable $exception) {
@@ -216,6 +222,51 @@ class AuthorSubmissionService
             }
             throw $exception;
         }
+    }
+
+    /**
+     * Mencatat audit dan pesan outbox pengajuan pada transaksi yang sama dengan penyimpanan naskah (UC-05).
+     */
+    private function recordSubmissionReceived(Submission $submission, User $author): void
+    {
+        $now = now();
+
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::ulid(),
+            'journal_id' => $submission->journal_id,
+            'user_id' => $author->id,
+            'actor_id' => $author->id,
+            'actor_type' => 'user',
+            'effective_role' => 'author',
+            'resource_type' => 'submission',
+            'resource_id' => $submission->id,
+            'action' => 'submission.submitted',
+            'details' => json_encode([
+                'submission_number' => $submission->submission_number,
+                'section_id' => $submission->section_id,
+            ], JSON_THROW_ON_ERROR),
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'request_id' => request()->attributes->get('request_id'),
+            'occurred_at' => $now,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        DB::table('outbox_messages')->insert([
+            'id' => (string) Str::ulid(),
+            'type' => 'submission.received_email',
+            'payload' => json_encode([
+                'submission_id' => $submission->id,
+                'submission_number' => $submission->submission_number,
+                'title' => $submission->title,
+                'email' => $author->email,
+                'name' => $author->name ?? $author->username,
+                'submitted_at' => $now->toIso8601String(),
+            ], JSON_THROW_ON_ERROR),
+            'status' => 'pending',
+            'created_at' => $now,
+        ]);
     }
 
     /**
@@ -343,6 +394,12 @@ class AuthorSubmissionService
                 $submission->status = $isDeskFormatRevision ? 'submitted' : 'in_review';
                 $submission->version = (int) $submission->version + 1;
                 $submission->save();
+
+                AuditLog::recordAction($actor, 'author', 'revision.submitted', 'submission', $submission->id, $submission->journal_id, [
+                    'revision_id' => $revision->id,
+                    'round' => $nextRound,
+                    'submission_number' => $submission->submission_number,
+                ]);
 
                 return $revision;
             });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Copyeditor;
 
 use App\Jobs\SendReviewNotice;
+use App\Models\AuditLog;
 use App\Models\Copyedit;
 use App\Models\CopyeditApproval;
 use App\Models\CopyeditApprovedFile;
@@ -180,6 +181,12 @@ class CopyeditorService
                     );
                 }
 
+                AuditLog::recordAction($author, 'author', 'copyedit.author_approved', 'copyedit', $copyedit->id, $copyedit->submission->journal_id, [
+                    'approval_id' => $approval->id,
+                    'output_version' => $approval->output_version,
+                    'submission_id' => $copyedit->submission_id,
+                ]);
+
                 return $approval;
             });
         });
@@ -346,7 +353,7 @@ class CopyeditorService
                 LayoutAssignment::where('submission_id', $submission->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);
 
                 // Buat penugasan Layout Editor
-                return LayoutAssignment::create([
+                $assignment = LayoutAssignment::create([
                     'submission_id' => $submission->id,
                     'layout_editor_id' => $layoutEditorId,
                     'assigned_by' => $actor->id,
@@ -354,6 +361,13 @@ class CopyeditorService
                     'due_at' => now()->addDays(7),
                     'reason' => $notes ?: 'Serah terima berkas final dari tahap copyediting.',
                 ]);
+
+                AuditLog::recordAction($actor, 'copyeditor', 'copyedit.handoff_completed', 'copyedit', $copyedit->id, $submission->journal_id, [
+                    'submission_id' => $submission->id,
+                    'layout_editor_id' => $layoutEditorId,
+                ]);
+
+                return $assignment;
             });
         });
     }

@@ -149,4 +149,34 @@ class AuditLog extends Model
 
         return static::create($data);
     }
+
+    /**
+     * Mencatat aksi krusial seorang pengguna pada sebuah sumber daya (NF-07).
+     * Dipanggil di dalam transaksi aksi agar audit dan perubahan data tersimpan atomik.
+     *
+     * @param  array<string, mixed>|null  $details
+     */
+    public static function recordAction(
+        User $actor,
+        string $role,
+        string $action,
+        string $resourceType,
+        string $resourceId,
+        ?string $journalId = null,
+        ?array $details = null,
+        ?string $reason = null,
+    ): self {
+        return static::record([
+            'journal_id' => $journalId,
+            'actor_id' => $actor->id,
+            'user_id' => $actor->id,
+            'actor_type' => 'user',
+            'effective_role' => $role,
+            'action' => $action,
+            'resource_type' => $resourceType,
+            'resource_id' => $resourceId,
+            'details' => $details,
+            'reason' => $reason,
+        ]);
+    }
 }

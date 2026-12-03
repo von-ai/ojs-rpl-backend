@@ -18,7 +18,7 @@
         data-role-switcher-trigger
         aria-haspopup="true"
         aria-expanded="false"
-        aria-label="Beralih Peran ({{ $activeMeta['label'] }})"
+        aria-label="{{ $activeMeta['label'] }}: Beralih Peran"
         title="Peran: {{ $activeMeta['label'] }}"
         class="inline-flex items-center justify-center gap-1.5 min-h-9 px-2.5 rounded-lg text-xs font-semibold bg-surface-subtle hover:bg-gray-100 text-gray-800 border border-outline-variant transition cursor-pointer"
     >

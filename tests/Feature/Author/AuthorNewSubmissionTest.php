@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Author;
 
+use App\Mail\SubmissionReceivedMail;
 use App\Models\Submission;
 use App\Models\User;
+use App\Services\Outbox\OutboxProcessorService;
 use Database\Seeders\SectionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
@@ -487,6 +490,48 @@ class AuthorNewSubmissionTest extends TestCase
         $flash = session('success');
         $this->assertStringContainsString('SUB-2026-', (string) $flash);
         $this->assertStringContainsString('Pemeriksaan Awal', (string) $flash);
+    }
+
+    /**
+     * TC-09: pengajuan final menulis audit dan pesan outbox pada transaksi yang sama; draf tidak menulisnya.
+     */
+    public function test_pengajuan_final_menulis_audit_dan_outbox_sedangkan_draf_tidak(): void
+    {
+        $payload = [
+            'section_id' => 'sec-riset-orisinil',
+            'author_guidelines_accepted' => '1',
+            'title' => 'Audit Pengajuan Naskah',
+            'abstract' => 'Abstrak uji audit pengajuan naskah.',
+            'keywords' => ['audit', 'outbox'],
+            'manuscript_file' => UploadedFile::fake()->create('naskah.pdf', 512, 'application/pdf'),
+            'contributors' => [[
+                'given_name' => 'Andi', 'family_name' => 'Ilyas', 'email' => 'andi.ilyas@unhas.ac.id',
+                'affiliation' => 'Universitas Hasanuddin', 'corresponding' => true,
+            ]],
+        ];
+
+        $this->post(route('author.submissions.store'), $payload + ['action' => 'draft']);
+        $this->assertDatabaseCount('outbox_messages', 0);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'submission.submitted']);
+
+        $payload['manuscript_file'] = UploadedFile::fake()->create('naskah.pdf', 512, 'application/pdf');
+        $this->post(route('author.submissions.store'), $payload + ['action' => 'submit'])
+            ->assertRedirect(route('author.submissions.index'));
+
+        $submission = Submission::where('author_id', $this->user->id)->where('status', 'submitted')->firstOrFail();
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'submission.submitted',
+            'resource_type' => 'submission',
+            'resource_id' => $submission->id,
+            'actor_id' => $this->user->id,
+            'journal_id' => $submission->journal_id,
+        ]);
+        $this->assertDatabaseHas('outbox_messages', ['type' => 'submission.received_email', 'status' => 'pending']);
+
+        Mail::fake();
+        $result = app(OutboxProcessorService::class)->processPendingMessages();
+        $this->assertSame(1, $result['success_count']);
+        Mail::assertSent(SubmissionReceivedMail::class, fn ($mail) => $mail->hasTo('andi.ilyas@unhas.ac.id') && $mail->submissionNumber === $submission->submission_number);
     }
 
     /**
