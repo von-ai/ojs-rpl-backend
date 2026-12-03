@@ -315,9 +315,9 @@ variable "aca_web_memory" {
 }
 
 variable "aca_web_min_replicas" {
-  description = "Replika minimum Web Container (1 menghindari cold start puluhan detik; 0 untuk scale-to-zero hemat biaya)"
+  description = "Replika minimum Web Container (0 untuk scale-to-zero hemat biaya)"
   type        = number
-  default     = 1
+  default     = 0
 }
 
 variable "aca_web_max_replicas" {
