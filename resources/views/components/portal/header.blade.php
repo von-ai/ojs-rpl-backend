@@ -70,7 +70,7 @@
             data-text-scale-btn="cycle"
             aria-pressed="false"
             title="Perbesar ukuran teks"
-            aria-label="Perbesar ukuran teks"
+            aria-label="A+: Perbesar ukuran teks"
             class="inline-flex items-center justify-center min-h-9 px-2.5 rounded-lg text-xs font-bold bg-surface-subtle hover:bg-gray-100 text-gray-800 border border-outline-variant transition cursor-pointer shrink-0"
         >
             <span data-text-scale-label>A+</span>

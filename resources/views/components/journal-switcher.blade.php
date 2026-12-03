@@ -18,7 +18,7 @@
         data-journal-switcher-trigger
         aria-haspopup="true"
         aria-expanded="false"
-        aria-label="Beralih Jurnal ({{ $activeJournal?->name ?? 'Jurnal' }})"
+        aria-label="{{ $activeJournal?->initials ?: ($activeJournal?->name ?: 'Pilih Jurnal') }}: Beralih Jurnal ({{ $activeJournal?->name ?? 'Jurnal' }})"
         title="Jurnal aktif: {{ $activeJournal?->name ?? 'Jurnal' }} — Klik untuk ganti jurnal"
         class="inline-flex items-center justify-center gap-1.5 min-h-9 px-2.5 rounded-lg text-xs font-semibold bg-surface-subtle hover:bg-gray-100 text-gray-800 border border-outline-variant transition cursor-pointer"
     >
