@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Skema pembungkus untuk pengujian: libxml2 tidak membaca xsi:schemaLocation pada dokumen
+  instance, sedangkan <metadata> pada OAI-PMH.xsd divalidasi strict. Dengan mengimpor
+  keduanya di sini, respons /oai divalidasi penuh terhadap OAI-PMH 2.0 dan oai_dc.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import namespace="http://www.openarchives.org/OAI/2.0/" schemaLocation="OAI-PMH.xsd"/>
+  <xs:import namespace="http://www.openarchives.org/OAI/2.0/oai_dc/" schemaLocation="oai_dc.xsd"/>
+  <xs:import namespace="http://www.openarchives.org/OAI/2.0/oai-identifier" schemaLocation="oai-identifier.xsd"/>
+</xs:schema>
