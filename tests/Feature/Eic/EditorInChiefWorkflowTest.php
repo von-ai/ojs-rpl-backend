@@ -847,6 +847,12 @@ class EditorInChiefWorkflowTest extends TestCase
             'submission_id' => $this->submission->id,
             'copy_editor_id' => $secondCopyeditor->id,
         ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'copyedit.copyeditor_assigned',
+            'resource_type' => 'copyedit',
+            'actor_id' => $this->eic->id,
+            'effective_role' => 'editor_in_chief',
+        ]);
         Queue::assertPushed(SendReviewNotice::class, fn (SendReviewNotice $job) => $job->email === $secondCopyeditor->email);
     }
 }

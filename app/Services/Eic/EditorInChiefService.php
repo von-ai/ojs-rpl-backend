@@ -174,6 +174,11 @@ class EditorInChiefService
             $copyedit->version = (int) $copyedit->version + 1;
             $copyedit->save();
 
+            AuditLog::recordAction($eic, 'editor_in_chief', 'copyedit.copyeditor_assigned', 'copyedit', $copyedit->id, $submission->journal_id, [
+                'submission_id' => $submission->id,
+                'copy_editor_id' => $copyeditor->id,
+            ]);
+
             SendReviewNotice::dispatch(
                 $copyeditor->email,
                 'Penugasan copyediting SIRIDA',
@@ -441,6 +446,12 @@ class EditorInChiefService
                 $submission->status = 'ready_for_issue';
                 $submission->version = (int) $submission->version + 1;
                 $submission->save();
+
+                AuditLog::recordAction($eic, 'editor_in_chief', 'galley.final_approved', 'galley', $activeGalley->id, $submission->journal_id, [
+                    'approval_id' => $approval->id,
+                    'submission_id' => $submission->id,
+                    'checksum_sha256' => $activeGalley->checksum_sha256,
+                ]);
 
                 return $approval;
             });
