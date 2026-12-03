@@ -126,6 +126,16 @@ class User extends Authenticatable
     }
 
     /**
+     * ORCID iD terverifikasi milik pengguna (jika sudah ditautkan).
+     *
+     * @return HasOne<OrcidConnection, $this>
+     */
+    public function orcidConnection(): HasOne
+    {
+        return $this->hasOne(OrcidConnection::class);
+    }
+
+    /**
      * @return HasMany<Copyedit, $this>
      */
     public function copyedits(): HasMany
