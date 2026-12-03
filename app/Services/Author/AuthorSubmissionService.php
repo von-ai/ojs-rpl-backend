@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Author;
 
+use App\Models\AuditLog;
 use App\Models\FileEntry;
 use App\Models\ReviewAnnotation;
 use App\Models\Revision;
@@ -393,6 +394,12 @@ class AuthorSubmissionService
                 $submission->status = $isDeskFormatRevision ? 'submitted' : 'in_review';
                 $submission->version = (int) $submission->version + 1;
                 $submission->save();
+
+                AuditLog::recordAction($actor, 'author', 'revision.submitted', 'submission', $submission->id, $submission->journal_id, [
+                    'revision_id' => $revision->id,
+                    'round' => $nextRound,
+                    'submission_number' => $submission->submission_number,
+                ]);
 
                 return $revision;
             });

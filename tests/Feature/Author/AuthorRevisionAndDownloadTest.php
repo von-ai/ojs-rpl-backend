@@ -115,6 +115,15 @@ class AuthorRevisionAndDownloadTest extends TestCase
         $this->assertNotNull($revision->manuscript_file_id);
         $this->assertNotNull($revision->response_letter_file_id);
 
+        // Audit krusial ditulis pada transaksi yang sama (NF-07)
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'revision.submitted',
+            'resource_type' => 'submission',
+            'resource_id' => $this->submission->id,
+            'actor_id' => $this->author->id,
+            'effective_role' => 'author',
+        ]);
+
         // Relasi FileEntry tersimpan
         $manuscriptFile = FileEntry::find($revision->manuscript_file_id);
         $this->assertNotNull($manuscriptFile);
