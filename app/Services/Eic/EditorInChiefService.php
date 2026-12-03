@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Eic;
 
 use App\Jobs\SendReviewNotice;
+use App\Models\AuditLog;
 use App\Models\Copyedit;
 use App\Models\DeskReview;
 use App\Models\EditorAssignment;
@@ -94,6 +95,11 @@ class EditorInChiefService
 
                 $submission->version = (int) $submission->version + 1;
                 $submission->save();
+
+                AuditLog::recordAction($actor, 'editor_in_chief', 'submission.desk_review', 'submission', $submission->id, $submission->journal_id, [
+                    'result' => $data['status'],
+                    'submission_number' => $submission->submission_number,
+                ], $data['notes'] ?? null);
 
                 if ($data['status'] !== 'passed' && $submission->author) {
                     SendReviewNotice::dispatch(
@@ -197,7 +203,7 @@ class EditorInChiefService
                 throw new DomainException('Penugasan Editor Bagian tidak dapat diubah karena naskah telah melewati tahap penelaahan.');
             }
 
-            return DB::transaction(function () use ($submission, $sectionEditor, $note): EditorAssignment {
+            return DB::transaction(function () use ($submission, $eic, $sectionEditor, $note): EditorAssignment {
                 // Cabut penugasan Section Editor aktif sebelumnya jika ada
                 EditorAssignment::where('submission_id', $submission->id)
                     ->where('role', 'section_editor')
@@ -212,6 +218,11 @@ class EditorInChiefService
                     'assigned_at' => Carbon::now('UTC'),
                     'note' => $note ? trim($note) : null,
                 ]);
+
+                AuditLog::recordAction($eic, 'editor_in_chief', 'submission.section_editor_assigned', 'submission', $submission->id, $submission->journal_id, [
+                    'section_editor_id' => $sectionEditor->id,
+                    'submission_number' => $submission->submission_number,
+                ], $note);
 
                 if ($submission->status === 'submitted') {
                     $submission->status = 'in_review';
@@ -298,6 +309,12 @@ class EditorInChiefService
 
                 $submission->version = (int) $submission->version + 1;
                 $submission->save();
+
+                AuditLog::recordAction($eic, 'editor_in_chief', 'submission.editorial_decision', 'submission', $submission->id, $submission->journal_id, [
+                    'decision' => $data['decision'],
+                    'decision_id' => $decision->id,
+                    'submission_number' => $submission->submission_number,
+                ]);
 
                 if ($data['decision'] === 'accept') {
                     $round = $submission->currentReviewRound;
