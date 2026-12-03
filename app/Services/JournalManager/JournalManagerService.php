@@ -6,6 +6,7 @@ namespace App\Services\JournalManager;
 
 use App\Mail\JournalManager\IssuePublishedMail;
 use App\Mail\JournalManager\RoleAssignedMail;
+use App\Models\AuditLog;
 use App\Models\Issue;
 use App\Models\IssueArticle;
 use App\Models\Journal;
@@ -169,12 +170,18 @@ class JournalManagerService
                 throw new DomainException('Edisi wajib memiliki minimal 1 naskah sah sebelum dapat dipublikasikan.');
             }
 
-            return DB::transaction(function () use ($issue) {
+            return DB::transaction(function () use ($issue, $actor) {
                 $issue->update([
                     'status' => 'published',
                     'published_at' => now(),
                     'publication_date' => now()->toDateString(),
                 ]);
+
+                if ($actor) {
+                    AuditLog::recordAction($actor, 'journal_manager', 'issue.published', 'issue', $issue->id, $issue->journal_id, [
+                        'articles' => $issue->issueArticles()->count(),
+                    ]);
+                }
 
                 // Mutasikan status seluruh naskah di dalam edisi menjadi published
                 $submissionIds = $issue->issueArticles()->pluck('submission_id');
