@@ -68,6 +68,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 # Salin file konfigurasi Nginx, PHP, Supervisor, dan Entrypoint
 COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 COPY docker/php.ini /usr/local/etc/php/conf.d/custom.ini
+COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-sirida.conf
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
